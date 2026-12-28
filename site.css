@@ -83,3 +83,4 @@ body:not(.about) #about,.about :is(#stage,#below){display:none}#about h1{max-wid
 /* area | last visited: the divider is clipped away when the date wraps to its own line */
 .where{display:flex;flex-wrap:wrap;overflow:hidden;column-gap:21px}.where span{white-space:nowrap}#seen{position:relative}#seen::before{content:'';position:absolute;left:-11px;top:.35em;bottom:.3em;border-left:1.5px solid var(--sky)}#seen[hidden]{display:none}
 #mine:not(:has(>:not(#notemsg:empty))){display:none}
+#zall svg{display:block;width:20px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#zoom #zall{padding-inline:0}
