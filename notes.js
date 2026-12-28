@@ -2,7 +2,7 @@
 // Forest Service pages collected in December 2026. None of it has been checked on the ground.
 // Your own notes and photos are NOT here: those are added on each lake's page and saved with the site.
 const REGIONS = {
-  west: 'Western Edge', chain: 'Crabtree and Buck Lakes', cherry: 'Cherry Creek Granite',
+  west: 'Western Edge', chain: 'Crabtree', central: 'Central', cherry: 'Cherry Creek Granite',
   huck: 'Huckleberry Basin', emigrant: 'Emigrant Basin', crest: 'Granite Dome and Northern Crest'
 };
 // flow: raises a natural lake to release water in late summer. level: holds the lake about 3 ft higher.

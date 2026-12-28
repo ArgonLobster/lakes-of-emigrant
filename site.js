@@ -38,9 +38,11 @@ const here=s('g',{class:'here'},sketch);
 function mark(l){here.replaceChildren();if(!l)return;const f=(l.x-SK[0])/SK[2],end=f>.6,mid=f>=.4&&!end;s('circle',{class:'ring',cx:l.x,cy:l.y},here);s('circle',{class:todo(l.id)?'todo':'',cx:l.x,cy:l.y},here);
   s('text',{x:l.x,y:l.y,'text-anchor':mid?'middle':end?'end':'start'},here).textContent=l.name}
 const unit=()=>1/Math.min((sketch.clientWidth||1)/SK[2],(sketch.clientHeight||1)/SK[3]);
-const spot=e=>{const m=sketch.getScreenCTM();if(!m)return null;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;let i=null,d=22*unit();for(const l of LAKES){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;i=l.id}}return i};
+const spot=e=>{const m=sketch.getScreenCTM();if(!m)return null;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;let i=null,d=22*unit();for(const l of cur&&!named.has(cur.id)?[...LAKES,cur]:LAKES){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;i=l.id}}return i};
 let lit=null;const light=i=>{if(i===lit)return;spots.get(lit)?.classList.remove('hot');lit=i;const a=spots.get(i);if(a)a.classList.add('hot')};
-sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)location.hash=i});
+// Clicking the open lake again goes home. Not on a double click, and not while something is being edited.
+const openLake=(i,e)=>{if(i!==cur?.id)location.hash=i;else if(e.detail<2&&!form&&!rform)location.hash='home'};
+sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)openLake(i,e)});
 sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i||i===cur?.id;if(!t.hidden){t.textContent=title(by.get(i));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
 const mode=on=>{box.classList.toggle('detail',on);for(const b of $('mode').children)b.setAttribute('aria-pressed',!!b.dataset.v===on);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
@@ -71,7 +73,7 @@ addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;con
   draw()});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{ptr.delete(e.pointerId);gap=0;map.classList.remove('drag')});
 map.addEventListener('dragstart',e=>e.preventDefault());
-map.addEventListener('click',e=>{if(moved>=6)return e.preventDefault();const a=e.target.closest('a');if(!a)return;e.preventDefault();location.hash=e.target.classList.contains('w')?a.dataset.id:nearest(e)||a.dataset.id});
+map.addEventListener('click',e=>{if(moved>=6)return e.preventDefault();const a=e.target.closest('a');if(!a)return;e.preventDefault();openLake(e.target.classList.contains('w')?a.dataset.id:nearest(e)||a.dataset.id,e)});
 function nearest(e){const r=box.getBoundingClientRect(),x=v.x+(e.clientX-r.left-W/2)/v.k,y=v.y+(e.clientY-r.top-H/2)/v.k;let m=9e9,i;for(const l of by.values()){if(!ponds&&!named.has(l.id))continue;const[a,b,w,h]=l.box,d=Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))+l.acres*1e-5;if(d<m){m=d;i=l.id}}return i}
 map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();v=zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
 map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a||a.dataset.id===cur?.id;if(!t.hidden){t.textContent=title(by.get(a.dataset.id));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
