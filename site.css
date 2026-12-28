@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a20);--ink:light-dark(#12262e,#e6eef0);--soft:light-dark(#4d6068,#a3b5bb);--line:light-dark(#d3dcdf,#2a3e46);--deep:light-dark(#0b5870,#083c4e);--water:light-dark(#0f6f94,#4fb3d6);--wline:light-dark(#084a64,#a9e0f4);--mark:#ff7043;--link:light-dark(#0a6484,#74cbe8);--halo:light-dark(#fffffff0,#0c1a20e6);--trail:light-dark(#8a3a1c,#e9a98e)}
+:root{color-scheme:light dark;--pad:max(3vw,16px);--bar:light-dark(#06323f,#041e28);--bg:light-dark(#fff,#0c1a20);--ink:light-dark(#12262e,#e6eef0);--soft:light-dark(#4d6068,#a3b5bb);--line:light-dark(#d3dcdf,#2a3e46);--deep:light-dark(#0b5870,#083c4e);--water:light-dark(#0f6f94,#4fb3d6);--wline:light-dark(#084a64,#a9e0f4);--mark:#ff7043;--link:light-dark(#0a6484,#74cbe8);--halo:light-dark(#fffffff0,#0c1a20e6);--trail:light-dark(#8a3a1c,#e9a98e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "National Park",system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +22,7 @@ button:hover,.btn:hover{background:#ffffff24}.main{background:#fff;color:#08394a
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px}#zoom button{background:var(--bg);color:var(--ink);border-color:var(--line);min-width:44px;justify-content:center}
 #tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:4px;font-size:15px;font-weight:600;max-width:260px}
-#journal{display:grid;gap:14px;border-top:1px solid #ffffff59;padding-top:18px}#journal h2{font-size:26px}
+#journal{display:grid;gap:14px}
 #journal form,#reports form{display:grid;gap:12px}#journal label,#reports label{display:grid;gap:5px;font-weight:600;font-size:16px}
 input,textarea,select{font:16px/1.45 "National Park",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}textarea{min-height:130px;resize:vertical}
 input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.btn:focus-within{outline:3px solid var(--mark)}
@@ -54,5 +54,9 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 .chips{display:flex;flex-wrap:wrap;gap:4px 16px}.chips a{display:inline-flex;min-height:36px;align-items:center}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 36px;margin-block:26px}.rules>div{border-top:3px solid var(--water);padding-top:12px;display:grid;gap:6px;align-content:start}
 footer{border-top:1px solid var(--line);color:var(--soft);font-size:15px;display:grid;gap:12px}footer p{max-width:90ch!important;margin-inline:0!important}
-#latest{display:grid;gap:4px}#latest h2{font-size:20px}#latest a{min-height:36px;display:inline-flex;align-items:center}
+#latest a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;min-height:44px;padding-block:6px;border-bottom:1px solid #ffffff40;text-decoration:none}#latest a:hover strong{text-decoration:underline}#latest span{font-size:15px}
+/* Section headings on the blue areas: a dark bar, edge to edge in the side panel and boxed in the dam columns. */
+#panel h2,#panel h3,.deep h3{background:var(--bar);font-size:22px;font-weight:700;line-height:1.25;padding:12px 16px}
+#panel h2,#panel h3{margin:14px calc(-1*var(--pad)) 0;padding-inline:var(--pad)}#latest h2,#latest+div h3{margin-bottom:6px}#panel .chips{margin-top:8px}
+.deep h3{border-radius:6px}.deep .cols h3:not(:first-child){margin-top:14px}
 [hidden]{display:none!important}
