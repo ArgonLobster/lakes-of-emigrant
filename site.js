@@ -111,7 +111,8 @@ const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
 function lakePage(l){const bits=[];
   if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');
-  if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
+  // Campfires are banned above 9,000 feet, and near Emigrant Lake.
+  const fire=l.id==='emigrant-lake'?' (no campfires near the lake)':l.elev>9000?' (no campfires)':'';
   $('stage').className='lake';const tr=l.trail<.06?'':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
@@ -120,7 +121,7 @@ function lakePage(l){const bits=[];
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
+  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
   <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
