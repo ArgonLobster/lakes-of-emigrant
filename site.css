@@ -54,7 +54,7 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 .deep{background:var(--deep)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 56px;margin-top:26px}.cols>div{display:grid;gap:14px;align-content:start}
 .chips{display:flex;flex-wrap:wrap;gap:4px 16px}.chips a{display:inline-flex;min-height:36px;align-items:center}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 36px;margin-block:26px}.rules>div{border-top:2px solid var(--creek);padding-top:12px;display:grid;gap:6px;align-content:start}
-footer{background:var(--deep);color:var(--soft);font-size:15px;display:grid;gap:12px}footer p{max-width:90ch!important;margin-inline:0!important}
+footer{background:var(--deep);color:var(--soft);font-size:15px;display:grid;gap:6px;padding-block:24px!important}footer p{max-width:none!important;margin:0!important}
 #latest a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;min-height:44px;padding-block:6px;border-bottom:1px solid var(--line);text-decoration:none}#latest a:hover strong{text-decoration:underline}#latest span{font-size:15px}
 /* Section headings: a filled bar, edge to edge in the side panel and boxed in the dam columns. */
 #panel h2,#panel h3,.deep h3{background:var(--bar);font-size:20px;font-weight:600;line-height:1.25;padding:12px 16px}
