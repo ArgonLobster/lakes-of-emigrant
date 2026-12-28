@@ -23,11 +23,11 @@ button:hover,.btn:hover{background:#ffffff24}.main{background:#fff;color:#08394a
 #zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px}#zoom button{background:var(--bg);color:var(--ink);border-color:var(--line);min-width:44px;justify-content:center}
 #tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:4px;font-size:15px;font-weight:600;max-width:260px}
 #journal{display:grid;gap:14px;border-top:1px solid #ffffff59;padding-top:18px}#journal h2{font-size:26px}
-#journal form{display:grid;gap:12px}#journal label{display:grid;gap:5px;font-weight:600;font-size:16px}
+#journal form,#reports form{display:grid;gap:12px}#journal label,#reports label{display:grid;gap:5px;font-weight:600;font-size:16px}
 input,textarea,select{font:16px/1.45 "National Park",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}textarea{min-height:130px;resize:vertical}
-input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}#journal .btn:focus-within{outline:3px solid var(--mark)}
+input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.btn:focus-within{outline:3px solid var(--mark)}
 .entry{white-space:pre-wrap;overflow-wrap:anywhere}.photos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure img{width:100%;height:auto;display:block;border-radius:4px;background:#ffffff1f}
+figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.off img{opacity:.4}#journal .vis,.vis{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.vis input{width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--mark)}#reports{display:grid;gap:12px}#dam,#damphotos,#dampics{display:grid;gap:12px}#dampics{margin-top:24px}#damadd{align-items:end}#damadd label:first-child{display:grid;gap:5px;font-weight:600;font-size:16px;flex:0 1 260px}#reports:empty,#reports [role=status]:empty,#dam [role=status]:empty,#dams [role=status]:empty{display:none}figure img{width:100%;height:auto;display:block;border-radius:4px;background:#ffffff1f}
 #msg:empty{display:none}
 #map .w{fill:var(--water);stroke:var(--wline);stroke-width:1;vector-effect:non-scaling-stroke}
 #map a .hit{fill:#0000;stroke:#0000;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:all;cursor:pointer}

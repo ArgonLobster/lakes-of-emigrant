@@ -77,7 +77,7 @@ const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
 function lakePage(l){const n=named.has(l.id),bits=[];
-  if(DAMS[l.id])bits.push(l.id==='y-meadow-lake'?'':DAMS[l.id]==='flow'?(l.id==='buck-lakes'?'An old dam on the lower lake raised it to feed the stream below in late summer.':'An old dam raised this natural lake to feed the stream below in late summer.'):'An old dam holds this natural lake about 3 feet higher.');
+  const dam=!DAMS[l.id]?'':(l.id==='y-meadow-lake'?'A 25-foot dam flooded a meadow and its stream to make this lake.':DAMS[l.id]==='flow'?(l.id==='buck-lakes'?'An old dam on the lower lake raised it to feed the stream below in late summer.':'An old dam raised this natural lake to feed the stream below in late summer.'):'An old dam holds this natural lake about 3 feet higher.');
   if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');if(NO_STOCK.includes(l.id))bits.push('No holding stock within a quarter mile.');
   if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
   $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
@@ -85,28 +85,30 @@ function lakePage(l){const n=named.has(l.id),bits=[];
   <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${n?fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft'):''}</dl>
   <section id="journal" aria-label="Your notes and photos"></section>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
-  ${NOTES[l.id]?`<h3>From trip reports</h3>${NOTES[l.id].map(t=>`<p>${esc(t)}</p>`).join('')}`:''}
+  <section id="reports" aria-label="From trip reports"></section>
+  ${dam?`<section id="dam" aria-label="The dam"><h3>The dam</h3><p>${dam}</p><div id="damphotos"></div></section>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts minor">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
   journal(true)}
 
 /* ---------- notes and photos ---------- */
-let form=null,busy=false,queue=Promise.resolve();
+let form=null,rform=null,busy=false,queue=Promise.resolve();
 const say=t=>{const m=$('msg');if(m)m.textContent=t};
 const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
 let last='';
-function journal(force){const j=$('journal');if(!j||!cur)return;const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
+function journal(force){const j=$('journal');if(!j||!cur)return;reports();damPhotos();const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
-  const k=[el('h2',{textContent:'Notes and photos'})];
+  const own=!!(assets&&db),pics=pictures(x?.photos),k=[el('h2',{textContent:'Notes and photos'})];
   if(form)k.push(editor());
   else{if(x?.visited)k.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)k.push(el('p',{className:'entry',textContent:x.text}));
-    if(!full(x))k.push(el('p',{textContent:storage==='wait'?'Loading notes…':storage==='off'?hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.':assets?'Nothing here yet. Add what you find at the lake.':'Nothing here yet.'}));}
-  if(x?.photos?.length)k.splice(1,0,el('div',{className:'photos'},...x.photos.filter(p=>/^[\w-]+$/.test(p.id)).map(p=>{const f=el('figure',{},el('img',{src:hosted?`photos/${p.id}.jpg`:'/_blob/'+p.id,alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
-    if(form){const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;const r=el('button',{type:'button',textContent:'Remove photo'});r.onclick=()=>removePhoto(r,p.id);f.append(el('label',{},'Caption',i),r)}
-    else if(p.caption)f.append(el('figcaption',{textContent:p.caption}));return f})));
+    if(!x?.text&&!x?.visited&&!pics.length)k.push(el('p',{textContent:storage==='wait'?'Loading notes…':storage==='off'?hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.':assets?'Nothing here yet. Add what you find at the lake.':'Nothing here yet.'}));}
+  if(pics.length)k.splice(1,0,el('div',{className:'photos'},...pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
+    if(form){const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;f.append(el('label',{},'Caption',i))}
+    else if(p.caption)f.append(el('figcaption',{textContent:p.caption}));
+    if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
   if(assets&&db&&!form){const e=el('button',{type:'button',id:'edit',textContent:x?.text||x?.visited?'Edit notes':'Write notes',className:'main'});e.onclick=()=>{form={id:cur.id,visited:x?.visited||'',text:x?.text||'',caps:{}};journal(true);$('text').focus()};
-    const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files]);k.push(el('div',{className:'row'},e,el('label',{className:'btn'},'Add photos',f)))}
+    const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},e,el('label',{className:'btn'},'Add photos',f)))}
   k.push(el('p',{id:'msg',role:'status'}));j.replaceChildren(...k)}
 function editor(){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000});
   d.oninput=()=>form.visited=d.value;t.oninput=()=>form.text=t.value;
@@ -114,6 +116,24 @@ function editor(){const d=el('input',{id:'visited',type:'date',value:form.visite
   no.onclick=()=>{form=null;journal(true)};
   f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;journal(true);say('Saved.')}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.')}};
   return f}
+// Trip report notes start as the text in notes.js. An edit is saved with the lake as `reports` and shown instead.
+const original=id=>(NOTES[id]||[]).join('\n\n'), reportText=id=>docs.get(id)?.reports??original(id);
+let lastReports='';
+function reports(force){const b=$('reports');if(!b||!cur)return;const id=cur.id,text=reportText(id),can=!!(assets&&db&&storage==='on'),key=JSON.stringify([id,text,can]);
+  if(rform&&rform.id!==id)rform=null;
+  if(!force&&b.firstChild&&(rform?b.querySelector('form'):key===lastReports))return;lastReports=key;
+  if(!NOTES[id]&&!text&&!rform){b.replaceChildren();return}
+  const h=el('h3',{textContent:'From trip reports'}),msg=el('p',{role:'status'});
+  if(!rform||!can){const k=text.split(/\n\s*\n/).filter(t=>t.trim()).map(t=>el('p',{className:'entry',textContent:t.trim()}));
+    if(!k.length&&!can){b.replaceChildren();return}
+    if(can){const e=el('button',{type:'button',id:'editreports',textContent:'Edit trip reports'});e.onclick=()=>{rform={id,text};reports(true);$('reporttext').focus()};k.push(el('div',{className:'row'},e))}
+    b.replaceChildren(h,...k,msg);return}
+  const w=rform,t=el('textarea',{id:'reporttext',value:w.text,maxLength:20000}),ok=el('button',{className:'main',textContent:'Save trip reports'}),no=el('button',{type:'button',textContent:'Cancel'}),row=el('div',{className:'row'},ok,no);
+  t.oninput=()=>w.text=t.value;no.onclick=()=>{rform=null;reports(true)};
+  const store=async v=>{for(const x of row.children)x.disabled=true;msg.textContent='Saving…';try{await save(id,()=>({reports:v}));if(rform===w)rform=null;if(cur?.id===id){reports(true);const m=$('reports').querySelector('[role=status]');if(m)m.textContent='Saved.'}}
+    catch(e){for(const x of row.children)x.disabled=false;msg.textContent='Not saved: '+(e?.message||'no connection')+'. Your text is still here, so try again.'}};
+  if(docs.get(id)?.reports!=null&&NOTES[id]){const u=el('button',{type:'button',textContent:'Restore original'});u.onclick=()=>{if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Discard your edits?';return}store(null)};row.append(u)}
+  const f=el('form',{},el('label',{},'Trip report notes',t),row);f.onsubmit=e=>{e.preventDefault();store(w.text.trim())};b.replaceChildren(h,f,msg)}
 // One write at a time. Always starts from what is stored now, so a photo added elsewhere is kept.
 function save(id,change){const job=queue.then(async()=>{const ref=db.doc('lakes/'+id),n=await ref.get(),x=n.exists?n.data():{};if(!n.exists&&n.metadata?.fromCache)throw Error('the site is offline');
   const p=change(x);if(n.exists)await ref.update(p);else await ref.set({visited:'',text:'',photos:[],...p});docs.set(id,{...x,...p});dotsDraw()});queue=job.catch(()=>{});return job}
@@ -121,18 +141,41 @@ function save(id,change){const job=queue.then(async()=>{const ref=db.doc('lakes/
 async function shrink(f){let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{throw Error(`${f.name} can’t be read here. Try a JPEG or PNG`)}
   const r=Math.min(1,2400/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*r),height:Math.round(b.height*r)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
   return new Promise((y,n)=>c.toBlob(o=>o?y(o):n(Error(`${f.name} could not be prepared`)),'image/jpeg',.86))}
-async function addPhotos(fs){if(busy||!fs.length)return;busy=true;const id=cur.id;let done=0;const bad=[];
-  for(const f of fs){if(cur?.id===id)say(`Adding photo ${done+bad.length+1} of ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await save(id,x=>({photos:[...(x.photos||[]),{id:a.id,caption:''}]}));done++}catch(e){bad.push(e?.message||'upload failed')}}
-  busy=false;if(cur?.id===id){journal(!form);say((done?`${done} photo${done>1?'s':''} added. `:'')+(bad.length?`Not added: ${bad.join('; ')}.`:''))}}
-async function removePhoto(b,pid){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
-  b.disabled=true;const id=cur.id;try{await save(id,x=>({photos:(x.photos||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});if(cur?.id===id)journal(true)}catch(e){b.disabled=false;say('Not removed: '+(e?.message||'no connection'))}}
-function dotsDraw(){for(const[i,a]of link)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}draw();latest();grid();plist()}
+// Photos live in two lists on a lake: `photos` (the lake) and `dam` (its dam). done(id,text,redraw) reports back to whichever part of the page asked.
+const src=p=>hosted?`photos/${p.id}.jpg`:'/_blob/'+p.id, pictures=a=>(a||[]).filter(p=>/^[\w-]+$/.test(p.id)&&(assets&&db||!p.hidden));
+const lakeDone=(id,m,redraw)=>{if(cur?.id!==id)return;if(redraw)journal(true);say(m)};
+function controls(p,id,field,done){const r=el('button',{type:'button',className:'remove',textContent:'Remove photo'}),c=el('input',{type:'checkbox',id:'vis-'+p.id,checked:!p.hidden});
+  r.onclick=()=>removePhoto(r,p.id,id,field,done);c.onchange=()=>showPhoto(c,p.id,id,field,done);return el('div',{className:'row'},el('label',{className:'vis'},c,'Visible'),r)}
+async function addPhotos(fs,id,field,done){if(!fs.length)return;if(busy)return done(id,'Another photo is still being added. Try again in a moment.');busy=true;let n=0;const bad=[];
+  for(const f of fs){done(id,`Adding photo ${n+bad.length+1} of ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await save(id,x=>({[field]:[...(x[field]||[]),{id:a.id,caption:''}]}));n++}catch(e){bad.push(e?.message||'upload failed')}}
+  busy=false;done(id,(n?`${n} photo${n>1?'s':''} added. `:'')+(bad.length?`Not added: ${bad.join('; ')}.`:''),true)}
+// Hidden photos stay on the owner's page, dimmed. This keeps them off the page for visitors; it does not make the file private.
+async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).map(p=>p.id===pid?{...p,hidden:!on}:p)}));done(id,on?'Photo is visible to visitors.':'Photo is hidden from visitors.',true);$('vis-'+pid)?.focus()}
+  catch(e){c.disabled=false;c.checked=!on;done(id,'Not changed: '+(e?.message||'no connection'))}}
+async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
+  b.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
+/* dam photos: on the lake's own page, and together in the section about dams */
+let lastDam='',lastDams='';
+const damAlt=id=>'Dam at '+by.get(id).name;
+const addButton=(id,text,ids,done)=>{const f=el('input',{type:'file',id,accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],ids(),'dam',done);return el('label',{className:'btn'},text,f)};
+function damPhotos(force){const b=$('damphotos');if(!b||!cur)return;const id=cur.id,own=!!(assets&&db),pics=pictures(docs.get(id)?.dam),key=JSON.stringify([id,own,pics]);if(!force&&b.firstChild&&key===lastDam)return;lastDam=key;
+  const done=(i,m,redraw)=>{if(cur?.id!==i)return;if(redraw)damPhotos(true);const s=$('dammsg');if(s)s.textContent=m},k=[];
+  if(pics.length)k.push(el('div',{className:'photos'},...pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:damAlt(id),loading:'lazy'}));if(own)f.append(controls(p,id,'dam',done));return f})));
+  if(own)k.push(el('div',{className:'row'},addButton('dampic','Add dam photo',()=>id,done)));
+  b.replaceChildren(...k,el('p',{id:'dammsg',role:'status'}))}
+function damGallery(){const b=$('dampics'),own=!!(assets&&db),all=Object.keys(DAMS).flatMap(id=>pictures(docs.get(id)?.dam).map(p=>({p,id}))),key=JSON.stringify([own,all]);if(key===lastDams)return;lastDams=key;
+  const was=$('damlake')?.value,m=$('damsmsg')?.textContent||'',k=[];
+  if(all.length)k.push(el('div',{className:'photos'},...all.map(({p,id})=>el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:damAlt(id),loading:'lazy'}),el('figcaption',{},el('a',{href:'#'+id,textContent:by.get(id).name}),p.hidden?' (hidden)':'')))));
+  if(own){const s=el('select',{id:'damlake'},...Object.keys(DAMS).map(i=>by.get(i)).sort((a,b)=>a.name.localeCompare(b.name)).map(l=>el('option',{value:l.id,textContent:l.name})));if(was)s.value=was;
+    k.push(el('div',{className:'row',id:'damadd'},el('label',{},'Dam at',s),addButton('damspic','Add dam photo',()=>s.value,(i,m)=>{const e=$('damsmsg');if(e)e.textContent=m})))}
+  b.replaceChildren(...k,el('p',{id:'damsmsg',role:'status',textContent:m}))}
+function dotsDraw(){for(const[i,a]of link)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}draw();latest();grid();plist();damPhotos();damGallery()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
   const t=setTimeout(()=>{if(storage==='wait'){storage='off';journal()}},15000);
-  use('assets').then(a=>{assets=a;journal()});
-  db=await use('db');if(!db){storage='off';return journal()}
+  use('assets').then(a=>{assets=a;journal();damGallery()});
+  db=await use('db');if(!db){storage='off';return journal()}damGallery();
   db.collection('lakes').onSnapshot(q=>{clearTimeout(t);storage='on';docs=new Map(q.docs.map(d=>[d.id,d.data()]));dotsDraw();journal()},()=>{clearTimeout(t);storage='off';journal()})})();
 
 /* ---------- directory ---------- */
@@ -159,9 +202,9 @@ $('dflow').innerHTML=chips('flow');$('dlevel').innerHTML=chips('level');$('one')
 function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
   if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
-  else{form=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed','dams','plan'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
+  else{form=rform=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed','dams','plan'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
 addEventListener('hashchange',route);
-const hot=self.claude?.hot;hot?.snapshot?.(()=>({form}));
-const start=d=>{if(d?.form&&by.has(d.form.id)&&location.hash.slice(1)===d.form.id)form=d.form;W=box.clientWidth;H=box.clientHeight;v=clamp(whole());let p='';try{p=localStorage.getItem('ponds')}catch{}setPonds(!!p);route(true)};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({form,rform}));
+const start=d=>{if(d?.form&&by.has(d.form.id)&&location.hash.slice(1)===d.form.id)form=d.form;if(d?.rform&&by.has(d.rform.id)&&location.hash.slice(1)===d.rform.id)rform=d.rform;W=box.clientWidth;H=box.clientHeight;v=clamp(whole());let p='';try{p=localStorage.getItem('ponds')}catch{}setPonds(!!p);route(true)};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
