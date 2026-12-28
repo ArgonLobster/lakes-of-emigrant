@@ -1,0 +1,167 @@
+{
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg', still=matchMedia('(prefers-reduced-motion:reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n in e&&n!=='list'?e[n]=a[n]:e.setAttribute(n,a[n]);e.append(...k);return e};
+const s=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);p&&p.append(e);return e};
+const num=n=>n.toLocaleString('en-US'), ac=n=>n>=10?num(Math.round(n)):String(n);
+const by=new Map([...LAKES,...SMALL].map(l=>[l.id,l])), named=new Set(LAKES.map(l=>l.id));
+const list=ids=>ids.map(i=>by.get(i).name.replace(/ Lakes?$/,'')).sort().join(', ').replace(/, ([^,]*)$/,' and $1 lakes');
+let hosted=false,ponds=false,all=false,cur=null, docs=new Map(), db=null, assets=null, storage='wait';
+
+/* ---------- map ---------- */
+const map=$('map'), box=$('mapbox'); let W=1,H=1,v={x:GEO.w/2,y:GEO.h/2,k:.5}, raf=0;
+const relief=s('image',{width:GEO.w,height:GEO.h,preserveAspectRatio:'none'},map);
+const theme=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;relief.setAttribute('href',d?'relief-dark.jpg':'relief-light.jpg')};
+theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+s('path',{class:'veil','fill-rule':'evenodd',d:`M0 0H${GEO.w}V${GEO.h}H0Z${GEO.boundary}`},map);
+s('path',{class:'stream',d:GEO.streams},map);s('path',{class:'out',d:GEO.waters},map);s('path',{class:'trail',d:GEO.trails},map);s('path',{class:'edge',d:GEO.boundary},map);
+const link=new Map();
+for(const l of [...SMALL,...LAKES]){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':title(l)},map);s('path',{class:'hit',d:l.d},a);s('path',{class:'w',d:l.d},a);a.dataset.id=l.id;if(!named.has(l.id))a.classList.add('pond');link.set(l.id,a)}
+const top=s('g',{class:'shape'},map);
+const marks=[],labels=[];
+for(const [n,x,y] of GEO.heads){marks.push([s('path',{class:'head',d:'M0-7L7 6H-7Z'},top),x,y]);labels.push({n:n+' trailhead',x,y,p:900,min:0,dy:-12})}
+const low=l=>l.d.split(/[MLZ]+/).filter(Boolean).map(p=>p.split(' ').map(Number)).reduce((a,b)=>b[1]>a[1]?b:a);
+for(const l of LAKES)labels.push({n:l.name,x:low(l)[0],y:low(l)[1],p:l.acres,min:l.acres>40?0:l.acres>14?1:l.acres>5?1.6:2.2,dy:15,id:l.id});
+for(const [n,x,y] of GEO.near)labels.push({n,x,y,p:30,min:.9,dy:18,minor:1});
+for(const [n,x,y,e] of GEO.peaks)labels.push({n:n+' '+num(e)+' ft',x,y,p:20,min:1,dy:4,minor:1});
+labels.sort((a,b)=>b.p-a.p);for(const l of labels){l.e=s('text',{'text-anchor':'middle',class:l.minor?'minor':''},top);l.e.textContent=l.n}
+const dots=s('g',{class:'shape'},map);
+function title(l){return named.has(l.id)||l.name!=='Unnamed lake'?l.name:`${l.name}, ${l.where}`}
+const minK=()=>Math.max(W/GEO.w,H/GEO.h), maxK=14;
+function clamp(q){q.k=Math.min(maxK,Math.max(minK(),q.k));const a=W/2/q.k,b=H/2/q.k;q.x=Math.min(GEO.w-a,Math.max(a,q.x));q.y=Math.min(GEO.h-b,Math.max(b,q.y));return q}
+function draw(){clamp(v);const w=W/v.k,h=H/v.k,x0=v.x-w/2,y0=v.y-h/2;map.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);
+  map.classList.toggle('zoomed',v.k>minK()*1.05);
+  const used=[],fs=W<500?13:14.5;for(const l of labels){const X=(l.x-x0)*v.k,Y=(l.y-y0)*v.k+l.dy,hw=l.n.length*fs*.29,on=l.id&&l.id===cur?.id;
+    const r=[X-hw,Y-fs,X+hw,Y+4],ok=(on||v.k>=l.min)&&r[0]>2&&r[2]<W-2&&r[1]>0&&r[3]<H&&(on||!used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]));
+    l.e.style.display=ok?'':'none';if(ok){used.push(r);l.e.setAttribute('x',l.x);l.e.setAttribute('y',l.y+l.dy/v.k);l.e.setAttribute('font-size',fs/v.k);l.e.setAttribute('stroke-width',3.5/v.k)}}
+  for(const [e,x,y] of marks)e.setAttribute('transform',`translate(${x} ${y})scale(${1/v.k})`);
+  for(const c of dots.children){c.setAttribute('r',6/v.k);c.setAttribute('stroke-width',2/v.k)}}
+function fly(to){cancelAnimationFrame(raf);to=clamp({...to});if(still.matches||document.hidden){v=to;return draw()}
+  const a={...v},t0=performance.now(),D=700;const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D)),e=p*p*(3-2*p);v={k:a.k*(to.k/a.k)**e,x:a.x+(to.x-a.x)*e,y:a.y+(to.y-a.y)*e};draw();if(p<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const whole=()=>({x:GEO.w/2,y:GEO.h/2,k:0});
+const around=l=>{const[x,y,w,h]=l.box;return{x:x+w/2,y:y+h/2,k:Math.min(9,.5*Math.min(W/Math.max(w,1),H/Math.max(h,1)))}};
+const sizeWatch=new ResizeObserver(()=>{W=box.clientWidth||1;H=box.clientHeight||1;cancelAnimationFrame(raf);v=cur?around(cur):whole();draw()});sizeWatch.observe(box);
+const zoom=(f,px=W/2,py=H/2)=>{const x=v.x+(px-W/2)/v.k,y=v.y+(py-H/2)/v.k,k=Math.min(maxK,Math.max(minK(),v.k*f));return{k,x:x-(px-W/2)/k,y:y-(py-H/2)/k}};
+$('zin').onclick=()=>fly(zoom(1.8));$('zout').onclick=()=>fly(zoom(1/1.8));$('zall').onclick=()=>fly(whole());
+const ptr=new Map();let moved=0,gap=0;
+map.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;gap=0;cancelAnimationFrame(raf)});
+addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
+  if(ptr.size===1){moved+=Math.hypot(dx,dy);if(moved<6)return void ptr.set(e.pointerId,[e.clientX,e.clientY]);map.classList.add('drag');v.x-=dx/v.k;v.y-=dy/v.k}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){moved=99;const[a,b]=[...ptr.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]),r=box.getBoundingClientRect();if(gap)v=zoom(g/gap,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);gap=g}
+  draw()});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{ptr.delete(e.pointerId);gap=0;map.classList.remove('drag')});
+map.addEventListener('dragstart',e=>e.preventDefault());
+map.addEventListener('click',e=>{if(moved>=6)return e.preventDefault();const a=e.target.closest('a');if(!a)return;e.preventDefault();location.hash=e.target.classList.contains('w')?a.dataset.id:nearest(e)||a.dataset.id});
+function nearest(e){const r=box.getBoundingClientRect(),x=v.x+(e.clientX-r.left-W/2)/v.k,y=v.y+(e.clientY-r.top-H/2)/v.k;let m=9e9,i;for(const l of by.values()){if(!ponds&&!named.has(l.id))continue;const[a,b,w,h]=l.box,d=Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))+l.acres*1e-5;if(d<m){m=d;i=l.id}}return i}
+map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();v=zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
+map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a;if(a){t.textContent=title(by.get(a.dataset.id));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
+map.addEventListener('pointerleave',()=>$('tip').hidden=true);
+
+/* ---------- panel ---------- */
+const panel=$('panel');
+const fact=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`;
+const rank=(l,f)=>LAKES.filter(o=>o[f]>l[f]).length+1, ord=n=>n===1?'':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' ';
+const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,4);
+const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], AZ=[...LAKES].sort((a,b)=>a.name.localeCompare(b.name));
+const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
+function home(){const hi=best('elev',-1),big=best('acres',-1),sm=best('acres',1);
+  $('stage').className='';panel.innerHTML=`<h1>Lakes of Emigrant Wilderness</h1><p>A project to visit and photograph all ${LAKES.length} named lakes in the wilderness just north of Yosemite. Pick one on the map to open its page.</p>
+  <dl class="facts two"><div><dt>Photographed</dt><dd id="done">–</dd></div><div><dt>To photograph</dt><dd id="todo">–</dd></div>${fact('Highest, '+go(hi),num(hi.elev)+' ft')}${fact('Largest, '+go(big),ac(big.acres)+' acres')}${fact('Smallest, '+go(sm),ac(sm.acres)+' acres')}${fact('Off trail',LAKES.filter(l=>l.trail>=.1).length+' lakes')}</dl>
+  <div id="latest" hidden></div><div><h3>Lakes by area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}">${n}<span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
+  for(const a of panel.querySelectorAll('[data-r]'))a.onclick=e=>{e.preventDefault();$('reg').value=a.dataset.r;$('q').value='';$('state').value='';grid();$('lakes').scrollIntoView()};latest()}
+function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n}const d=[...docs].filter(([i,x])=>by.has(i)&&full(x)).sort((a,b)=>String(b[1].visited||'').localeCompare(String(a[1].visited||''))).slice(0,6);
+  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i,textContent:title(by.get(i))+(x.visited?', '+day(x.visited):'')})))}
+const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
+const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
+const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
+function lakePage(l){const n=named.has(l.id),bits=[];
+  if(DAMS[l.id])bits.push(l.id==='y-meadow-lake'?'':DAMS[l.id]==='flow'?(l.id==='buck-lakes'?'An old dam on the lower lake raised it to feed the stream below in late summer.':'An old dam raised this natural lake to feed the stream below in late summer.'):'An old dam holds this natural lake about 3 feet higher.');
+  if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');if(NO_STOCK.includes(l.id))bits.push('No holding stock within a quarter mile.');
+  if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
+  $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
+  panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a>${n?`<a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a>`:''}</div><div><h1>${esc(l.name)}</h1><p>${esc(n?REGIONS[l.region]:l.where)}</p></div>
+  <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${n?fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft'):''}</dl>
+  <section id="journal" aria-label="Your notes and photos"></section>
+  ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
+  ${NOTES[l.id]?`<h3>From trip reports</h3>${NOTES[l.id].map(t=>`<p>${esc(t)}</p>`).join('')}`:''}
+  ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
+  <dl class="facts minor">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
+  <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
+  journal(true)}
+
+/* ---------- notes and photos ---------- */
+let form=null,busy=false,queue=Promise.resolve();
+const say=t=>{const m=$('msg');if(m)m.textContent=t};
+const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
+let last='';
+function journal(force){const j=$('journal');if(!j||!cur)return;const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
+  if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
+  const k=[el('h2',{textContent:'Notes and photos'})];
+  if(form)k.push(editor());
+  else{if(x?.visited)k.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)k.push(el('p',{className:'entry',textContent:x.text}));
+    if(!full(x))k.push(el('p',{textContent:storage==='wait'?'Loading notes…':storage==='off'?hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.':assets?'Nothing here yet. Add what you find at the lake.':'Nothing here yet.'}));}
+  if(x?.photos?.length)k.splice(1,0,el('div',{className:'photos'},...x.photos.filter(p=>/^[\w-]+$/.test(p.id)).map(p=>{const f=el('figure',{},el('img',{src:hosted?`photos/${p.id}.jpg`:'/_blob/'+p.id,alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
+    if(form){const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;const r=el('button',{type:'button',textContent:'Remove photo'});r.onclick=()=>removePhoto(r,p.id);f.append(el('label',{},'Caption',i),r)}
+    else if(p.caption)f.append(el('figcaption',{textContent:p.caption}));return f})));
+  if(assets&&db&&!form){const e=el('button',{type:'button',id:'edit',textContent:x?.text||x?.visited?'Edit notes':'Write notes',className:'main'});e.onclick=()=>{form={id:cur.id,visited:x?.visited||'',text:x?.text||'',caps:{}};journal(true);$('text').focus()};
+    const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files]);k.push(el('div',{className:'row'},e,el('label',{className:'btn'},'Add photos',f)))}
+  k.push(el('p',{id:'msg',role:'status'}));j.replaceChildren(...k)}
+function editor(){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000});
+  d.oninput=()=>form.visited=d.value;t.oninput=()=>form.text=t.value;
+  const ok=el('button',{className:'main',textContent:'Save notes'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),el('div',{className:'row'},ok,no));
+  no.onclick=()=>{form=null;journal(true)};
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;journal(true);say('Saved.')}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.')}};
+  return f}
+// One write at a time. Always starts from what is stored now, so a photo added elsewhere is kept.
+function save(id,change){const job=queue.then(async()=>{const ref=db.doc('lakes/'+id),n=await ref.get(),x=n.exists?n.data():{};if(!n.exists&&n.metadata?.fromCache)throw Error('the site is offline');
+  const p=change(x);if(n.exists)await ref.update(p);else await ref.set({visited:'',text:'',photos:[],...p});docs.set(id,{...x,...p});dotsDraw()});queue=job.catch(()=>{});return job}
+// Shrinks to 2400px and re-encodes, which also drops the photo's hidden GPS data.
+async function shrink(f){let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{throw Error(`${f.name} can’t be read here. Try a JPEG or PNG`)}
+  const r=Math.min(1,2400/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*r),height:Math.round(b.height*r)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+  return new Promise((y,n)=>c.toBlob(o=>o?y(o):n(Error(`${f.name} could not be prepared`)),'image/jpeg',.86))}
+async function addPhotos(fs){if(busy||!fs.length)return;busy=true;const id=cur.id;let done=0;const bad=[];
+  for(const f of fs){if(cur?.id===id)say(`Adding photo ${done+bad.length+1} of ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await save(id,x=>({photos:[...(x.photos||[]),{id:a.id,caption:''}]}));done++}catch(e){bad.push(e?.message||'upload failed')}}
+  busy=false;if(cur?.id===id){journal(!form);say((done?`${done} photo${done>1?'s':''} added. `:'')+(bad.length?`Not added: ${bad.join('; ')}.`:''))}}
+async function removePhoto(b,pid){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
+  b.disabled=true;const id=cur.id;try{await save(id,x=>({photos:(x.photos||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});if(cur?.id===id)journal(true)}catch(e){b.disabled=false;say('Not removed: '+(e?.message||'no connection'))}}
+function dotsDraw(){for(const[i,a]of link)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}draw();latest();grid();plist()}
+(async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
+  // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
+  if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
+  const t=setTimeout(()=>{if(storage==='wait'){storage='off';journal()}},15000);
+  use('assets').then(a=>{assets=a;journal()});
+  db=await use('db');if(!db){storage='off';return journal()}
+  db.collection('lakes').onSnapshot(q=>{clearTimeout(t);storage='on';docs=new Map(q.docs.map(d=>[d.id,d.data()]));dotsDraw();journal()},()=>{clearTimeout(t);storage='off';journal()})})();
+
+/* ---------- directory ---------- */
+$('reg').innerHTML='<option value="">All areas</option>'+Object.entries(REGIONS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,o=$('sort').value,st=$('state').value;
+  const a=LAKES.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id))).sort((a,b)=>o==='name'?a.name.localeCompare(b.name):b[o]-a[o]);
+  $('count').textContent=a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try part of the name, or all areas.';
+  $('grid').innerHTML=a.map(l=>{const[x,y,w,h]=l.box,S=112;return`<li><a href="#${l.id}"${todo(l.id)?' class="todo"':''}><svg viewBox="${x+w/2-S/2} ${y+h/2-S/2} ${S} ${S}" aria-hidden="true"><path d="${l.d}"/></svg><div><strong>${esc(l.name)}</strong><span>${ac(l.acres)} acres, ${num(l.elev)} ft</span>${has(l.id)?'<span class="got">Photographed</span>':''}</div></a></li>`}).join('')}
+/* unnamed lakes: their own list, shown or hidden with the switch */
+function plist(){$('pondbox').hidden=!ponds;if(!ponds)return;const q=$('pq').value.trim().toLowerCase(),st=$('pstate').value,o=$('psort').value,near=l=>l.where.replace(/^.* of /,'');
+  const a=SMALL.filter(l=>(!q||(l.name+' '+l.where).toLowerCase().includes(q))&&(!st||(st==='done')===has(l.id))).sort((a,b)=>o==='near'?near(a).localeCompare(near(b))||parseFloat(a.where)-parseFloat(b.where):b[o]-a[o]);
+  const n=SMALL.filter(l=>has(l.id)).length;$('pcount').textContent=(a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try another named lake.')+(storage==='on'?` · ${n} of ${SMALL.length} photographed`:'');
+  $('pmore').hidden=all||a.length<=48;$('pmore').textContent=`Show all ${a.length}`;
+  $('plist').innerHTML=(all?a:a.slice(0,48)).map(l=>`<li><a href="#${l.id}"><strong>${esc(l.name==='Unnamed lake'?l.where:l.name+', '+l.where)}</strong><span>${ac(l.acres)} acre${l.acres===1?'':'s'}, ${num(l.elev)} ft</span>${has(l.id)?'<span class="got">Photographed</span>':''}</a></li>`).join('')}
+for(const i of['pq','pstate','psort'])$(i).addEventListener('input',plist);$('pmore').onclick=()=>{all=true;plist()};
+function setPonds(on,keep){ponds=on;$('ponds1').checked=$('ponds2').checked=on;map.classList.toggle('ponds',on);if(keep)try{localStorage.setItem('ponds',on?'1':'')}catch{}
+  dotsDraw();if(!on&&cur&&!named.has(cur.id))location.hash='home'}
+for(const i of['ponds1','ponds2'])$(i).onchange=e=>setPonds(e.target.checked,true);
+for(const i of['q','reg','state','sort'])$(i).addEventListener('input',grid);
+const chips=t=>Object.keys(DAMS).filter(i=>DAMS[i]===t).map(i=>`<a href="#${i}">${esc(by.get(i).name)}</a>`).join('');
+$('dflow').innerHTML=chips('flow');$('dlevel').innerHTML=chips('level');$('one').textContent=list(ONE_NIGHT);$('stock').textContent=list(NO_STOCK);
+
+/* ---------- routes ---------- */
+function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;link.get(h)?.classList.add('on');
+  $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
+  if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
+  else{form=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed','dams','plan'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
+addEventListener('hashchange',route);
+const hot=self.claude?.hot;hot?.snapshot?.(()=>({form}));
+const start=d=>{if(d?.form&&by.has(d.form.id)&&location.hash.slice(1)===d.form.id)form=d.form;W=box.clientWidth;H=box.clientHeight;v=clamp(whole());let p='';try{p=localStorage.getItem('ponds')}catch{}setPonds(!!p);route(true)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
