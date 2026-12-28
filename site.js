@@ -113,12 +113,12 @@ function lakePage(l){const bits=[];
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
   <section id="notes"><h3>Notes</h3><div id="mine"></div><p id="noted" class="cap" hidden></p></section>
+  <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
-  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
-  <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>`;
+  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */
@@ -171,7 +171,7 @@ const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
 let last='';
 function journal(force){const j=$('journal');if(!j||!cur)return;reports();const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
-  // Photos sit under the lake's name. The owner's own notes go in the Notes section; the public description is at the bottom of the page.
+  // Photos sit under the lake's name. The owner's own notes go in the Notes section; the public description sits under them.
   const own=!!(assets&&db),pics=pictures(x?.photos),k=[],n=[];
   const old=$('journal').querySelector('.strip')?.scrollLeft||0;
   if(pics.length)k.push(gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
