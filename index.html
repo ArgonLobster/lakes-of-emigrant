@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lakes of Emigrant Wilderness</title>
-<meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a shaded relief map. Pick any named lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, a tally of lakes photographed and still to go, the history of the dams, and camping rules. A lake atlas, trail journal and photo log.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400;600;700;800&display=swap">
+<meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a simple outline map with a dot for each named lake, and a switch to a shaded relief map. Pick any lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, a tally of lakes photographed and still to go, the history of the dams, and camping rules. A lake atlas, trail journal and photo log.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@200;300;400;600;700&display=swap">
 <link rel="stylesheet" href="site.css"></head><body>
-<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">All lakes</a><a href="#unnamed">Unnamed</a><a href="#dams">The dams</a><a href="#plan">Before you go</a></nav></header>
+<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">All lakes</a><a href="#about">About</a></nav></header>
 <main>
 <div id="stage">
   <section id="panel" aria-live="polite"></section>
-  <div id="mapbox"><svg id="map" role="group" aria-label="Map of the lakes of Emigrant Wilderness"></svg>
+  <div id="mapbox"><svg id="sketch" role="group" aria-label="Outline of Emigrant Wilderness with a dot for each named lake"></svg><svg id="map" role="group" aria-label="Map of the lakes of Emigrant Wilderness"></svg>
     <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall">Whole map</button></div>
-    <label class="switch" id="mapswitch"><input type="checkbox" role="switch" id="ponds1">Unnamed lakes</label><div id="tip" hidden></div></div>
+    <div id="mode" role="group" aria-label="Map style"><button type="button" data-v="" aria-pressed="true">Outline</button><button type="button" data-v="1" aria-pressed="false">USGS</button></div><label class="switch" id="mapswitch"><input type="checkbox" role="switch" id="ponds1">Unnamed lakes</label><div id="tip" hidden></div></div>
 </div>
 <div id="below">
 <section id="lakes" class="band"><h2>Every named lake, at one scale</h2>
@@ -19,7 +19,7 @@
   <p id="count" role="status"></p><ul id="grid"></ul></section>
 <section id="unnamed" class="band"><h2>The unnamed lakes</h2>
   <p class="lede">Hundreds of smaller lakes in the wilderness have no name on the map. Each one over half an acre has its own page, listed by the closest named lake. They are counted separately from the named lakes.</p>
-  <label class="switch"><input type="checkbox" role="switch" id="ponds2">Show unnamed lakes here and on the map</label>
+  <label class="switch"><input type="checkbox" role="switch" id="ponds2">Show unnamed lakes here and on the USGS map</label>
   <div id="pondbox" hidden><div class="tools"><label>Near which lake?<input id="pq" type="search" autocomplete="off"></label><label>Photos<select id="pstate"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">To photograph</option></select></label><label>Sort by<select id="psort"><option value="acres">Largest first</option><option value="elev">Highest first</option><option value="near">Closest named lake</option></select></label></div>
   <p id="pcount" role="status"></p><ul id="plist"></ul><button type="button" id="pmore">Show all</button></div></section>
 <section id="dams" class="band deep"><h2>Fifteen of these lakes were raised by hand</h2>
@@ -35,7 +35,10 @@
   <div><h3>Camping</h3><p>At least 100 feet from lakes, streams and trails. One night only at <span id="one"></span>.</p></div>
   <div><h3>Horses and pack stock</h3><p>No holding stock within a quarter mile of <span id="stock"></span>.</p></div></div>
   <p>Rules change. Check the <a href="https://www.fs.usda.gov/r05/stanislaus/wilderness">Stanislaus National Forest wilderness page</a> before each trip.</p></section>
+<section id="about" class="band"><h2>About this project</h2>
+  <p>Created by Aaron Brown, this project sets out to document all the named lakes of California’s Emigrant Wilderness, just north of Yosemite: visiting each one, photographing it and keeping notes along the way.</p>
+  <p>It was inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park, and by the Lakes of Desolation Wilderness map. This site is not affiliated with either.</p></section>
 </div></main>
-<footer class="band"><p>Lake shapes, names, elevations, trails and the wilderness boundary come from the U.S. Geological Survey. Sizes and elevations are measured from that data and are approximate; lakes shrink through the summer. Background notes are paraphrased from trip reports, forums and Forest Service documents. Dam history is from the Forest Service’s draft Emigrant Wilderness Dams environmental impact statement and the Pinecrest historical marker.</p><p>Inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park. This site is not affiliated with it. “Off trail” means a tenth of a mile or more from any trail in the map data.</p><p>This map is not for navigation. Mapped trails have gaps, and some shown here are faint or gone.</p></footer>
+<footer class="band"><p>Lake shapes, names, elevations, trails and the wilderness boundary come from the U.S. Geological Survey. Sizes and elevations are measured from that data and are approximate; lakes shrink through the summer. Background notes are paraphrased from trip reports, forums and Forest Service documents. Dam history is from the Forest Service’s draft Emigrant Wilderness Dams environmental impact statement and the Pinecrest historical marker.</p><p>“Off trail” means a tenth of a mile or more from any trail in the map data.</p><p>This map is not for navigation. Mapped trails have gaps, and some shown here are faint or gone.</p></footer>
 <script src="geo.js"></script><script src="notes.js"></script><script src="site.js"></script>
 </body></html>
