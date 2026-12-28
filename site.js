@@ -113,7 +113,7 @@ function lakePage(l){const bits=[];
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
   <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}</dl></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
-  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div></section>
+  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div><p id="noted" class="cap" hidden></p></section>
   <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
   <h3>Lake Details</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
@@ -182,7 +182,7 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
   if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
   else if(!x?.text&&!reportText(cur.id))n.push(el('p',{textContent:'No notes yet.'}));
-  $('mine').replaceChildren(...n);
+  $('mine').replaceChildren(...n);const wrote=storage!=='wait'&&(x?.text||reportText(cur.id));$('noted').hidden=!wrote;$('noted').textContent=wrote?'Last modified '+when(x?.noted||NOTES_DATE):'';
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
 // Panoramas (twice as wide as tall, or more) each fill the width, on top. Of the rest, one photo fills the width and
@@ -208,7 +208,7 @@ function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.vi
   const undo=el('button',{type:'button',textContent:'Restore original trip reports',hidden:!src0||form.reports===src0});undo.onclick=()=>{q.value=form.reports=src0;undo.hidden=true};q.addEventListener('input',()=>undo.hidden=!src0||q.value===src0);
   const ok=el('button',{className:'main',textContent:'Save'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),el('label',{},'Trip report notes',q),el('div',{className:'row'},undo),...pics.map((p,n)=>{const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;return el('label',{},pics.length>1?`Caption for photo ${n+1}`:'Photo caption',i)}),el('div',{className:'row'},ok,no));
   const close=()=>{journal(true);$('edit').focus()};no.onclick=()=>{form=null;close()};
-  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…','notemsg');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),...w.reports===w.was?{}:{reports:w.reports.trim()===original(w.id)?null:w.reports.trim()},photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;if(cur?.id===w.id){close();say('Saved.','notemsg')}}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.','notemsg')}};
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…','notemsg');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),...w.reports===w.was?{}:{reports:w.reports.trim()===original(w.id)?null:w.reports.trim()},...w.text.trim()!==(x.text||'')||w.reports!==w.was?{noted:new Date().toISOString()}:{},photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;if(cur?.id===w.id){close();say('Saved.','notemsg')}}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.','notemsg')}};
   return f}
 // Trip report notes start as the text in notes.js. An edit is saved with the lake as `reports` and shown instead.
 const original=id=>(NOTES[id]||[]).join('\n\n'), reportText=id=>docs.get(id)?.reports??original(id);
@@ -233,8 +233,9 @@ async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true
   catch(e){c.disabled=false;c.checked=!on;done(id,'Not changed: '+(e?.message||'no connection'))}}
 async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
   b.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
+const when=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 // The latest of the site's own date (UPDATED in notes.js) and any lake's last saved edit.
-function modified(){const t=[UPDATED,...[...docs.values()].map(x=>x?.modified)].map(d=>Date.parse(d)).filter(Boolean);$('modified').textContent='Last modified '+new Date(Math.max(...t)).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+function modified(){const t=[UPDATED,...[...docs.values()].map(x=>x?.modified)].map(d=>Date.parse(d)).filter(Boolean);$('modified').textContent='Last modified '+when(Math.max(...t))}
 function dotsDraw(){modified();for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
