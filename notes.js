@@ -3,7 +3,7 @@
 // Your own notes and photos are NOT here: those are added on each lake's page and saved with the site.
 const REGIONS = {
   west: 'Gianelli', chain: 'Crabtree', cherry: 'Cherry Creek Granite',
-  huck: 'Huckleberry Basin', emigrant: 'Emigrant Basin', crest: 'Granite Dome and Northern Crest'
+  emigrant: 'Emigrant Basin', crest: 'Granite Dome and Northern Crest'
 };
 const ONE_NIGHT = ['camp-lake','bear-lake','grouse-lake','powell-lake','waterhouse-lake'];
 const NOTES = {
