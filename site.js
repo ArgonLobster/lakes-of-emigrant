@@ -109,8 +109,7 @@ function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LA
 const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
-function lakePage(l){const bits=[];
-  if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');
+function lakePage(l){
   // Campfires are banned above 9,000 feet, and near Emigrant Lake.
   const fire=l.id==='emigrant-lake'?' (no campfires near the lake)':l.elev>9000?' (no campfires)':'';
   $('stage').className='lake';const tr=l.trail<.06?'':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
@@ -120,8 +119,7 @@ function lakePage(l){const bits=[];
   <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
-  ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
+  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
   <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
