@@ -111,7 +111,7 @@ function lakePage(l){const n=named.has(l.id),bits=[];
   ${dam?`<section id="dam" aria-label="The dam"><h3>The Dam</h3><p>${dam}</p><div id="damphotos"></div></section>`:''}
   <h3>Lake Details</h3>
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts minor">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
+  <dl class="facts">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
   journal(true)}
 
