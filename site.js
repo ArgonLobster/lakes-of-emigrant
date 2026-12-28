@@ -89,10 +89,10 @@ const icon=l=>{const[x,y,w,h]=l.box,m=Math.max(w,h)*1.08;return`<svg class="icon
 function home(){const hi=best('elev',-1),lo=best('elev',1);
   $('stage').className='';panel.innerHTML=`<h1>The <b>${LAKES.length}</b> named lakes of Emigrant Wilderness</h1><p>A project to visit and photograph every named lake in the wilderness just north of Yosemite. Pick a dot on the map to open its lake.</p>
   <dl class="stats"><div class="jump got"><dt><a href="#lakes" data-s="done">photographed</a></dt><dd id="done">–</dd></div><div class="jump left"><dt><a href="#lakes" data-s="todo">to photograph</a></dt><dd id="todo">–</dd></div>${fact('highest lake: '+go(hi),num(hi.elev)+' ft')}${fact('lowest lake: '+go(lo),num(lo.elev)+' ft')}${fact('off-trail lakes',LAKES.filter(l=>l.trail>=.1).length)}</dl>
-  <div id="latest" hidden></div><div><h3>Lakes by area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}"><span class="name">${n}${icon(LAKES.filter(l=>l.region===k).reduce((a,b)=>b.acres>a.acres?b:a))}</span><span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
+  <div id="latest" hidden></div><div><h3>Lakes by Area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}"><span class="name">${n}${icon(LAKES.filter(l=>l.region===k).reduce((a,b)=>b.acres>a.acres?b:a))}</span><span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
   for(const a of panel.querySelectorAll('[data-r],[data-s]'))a.onclick=e=>{e.preventDefault();$('reg').value=a.dataset.r||'';$('q').value='';$('state').value=a.dataset.s||'';grid();$('lakes').scrollIntoView()};latest()}
 function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n}const d=[...docs].filter(([i,x])=>by.has(i)&&full(x)).sort((a,b)=>String(b[1].visited||'').localeCompare(String(a[1].visited||''))).slice(0,6);
-  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i},el('strong',{className:'name',innerHTML:esc(title(by.get(i)))+icon(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
+  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with Field Notes'}),...d.map(([i,x])=>el('a',{href:'#'+i},el('strong',{className:'name',innerHTML:esc(title(by.get(i)))+icon(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
 const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
@@ -106,8 +106,8 @@ function lakePage(l){const n=named.has(l.id),bits=[];
   <section id="journal" aria-label="Your notes and photos"></section>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   <section id="reports" aria-label="From trip reports"></section>
-  ${dam?`<section id="dam" aria-label="The dam"><h3>The dam</h3><p>${dam}</p><div id="damphotos"></div></section>`:''}
-  <h3>Lake details</h3>
+  ${dam?`<section id="dam" aria-label="The dam"><h3>The Dam</h3><p>${dam}</p><div id="damphotos"></div></section>`:''}
+  <h3>Lake Details</h3>
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts minor">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
@@ -120,7 +120,7 @@ const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
 let last='';
 function journal(force){const j=$('journal');if(!j||!cur)return;reports();damPhotos();const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
-  const own=!!(assets&&db),pics=pictures(x?.photos),k=[el('h2',{textContent:'Notes and photos'})];
+  const own=!!(assets&&db),pics=pictures(x?.photos),k=[el('h2',{textContent:'Notes and Photos'})];
   if(form)k.push(editor());
   else{if(x?.visited)k.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)k.push(el('p',{className:'entry',textContent:x.text}));
     if(!x?.text&&!x?.visited&&!pics.length)k.push(el('p',{textContent:storage==='wait'?'Loading notes…':storage==='off'?hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.':assets?'Nothing here yet. Add what you find at the lake.':'Nothing here yet.'}));}
@@ -144,7 +144,7 @@ function reports(force){const b=$('reports');if(!b||!cur)return;const id=cur.id,
   if(rform&&rform.id!==id)rform=null;
   if(!force&&b.firstChild&&(rform?b.querySelector('form'):key===lastReports))return;lastReports=key;
   if(!NOTES[id]&&!text&&!rform){b.replaceChildren();return}
-  const h=el('h3',{textContent:'From trip reports'}),msg=el('p',{role:'status'});
+  const h=el('h3',{textContent:'From Trip Reports'}),msg=el('p',{role:'status'});
   if(!rform||!can){const k=text.split(/\n\s*\n/).filter(t=>t.trim()).map(t=>el('p',{className:'entry',textContent:t.trim()}));
     if(!k.length&&!can){b.replaceChildren();return}
     if(can){const e=el('button',{type:'button',id:'editreports',textContent:'Edit trip reports'});e.onclick=()=>{rform={id,text};reports(true);$('reporttext').focus()};k.push(el('div',{className:'row'},e))}
