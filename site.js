@@ -41,7 +41,7 @@ const unit=()=>1/Math.min((sketch.clientWidth||1)/SK[2],(sketch.clientHeight||1)
 const spot=e=>{const m=sketch.getScreenCTM();if(!m)return null;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;let i=null,d=22*unit();for(const l of LAKES){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;i=l.id}}return i};
 let lit=null;const light=i=>{if(i===lit)return;spots.get(lit)?.classList.remove('hot');lit=i;const a=spots.get(i);if(a)a.classList.add('hot')};
 sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)location.hash=i});
-sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i;if(i){t.textContent=title(by.get(i));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
+sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i||i===cur?.id;if(!t.hidden){t.textContent=title(by.get(i));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
 const mode=on=>{box.classList.toggle('detail',on);for(const b of $('mode').children)b.setAttribute('aria-pressed',!!b.dataset.v===on);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
 for(const b of $('mode').children)b.onclick=()=>{const on=!!b.dataset.v;mode(on);$('tip').hidden=true;fly(cur?around(cur):whole());try{localStorage.setItem('usgs',on?'1':'')}catch{}};
@@ -74,7 +74,7 @@ map.addEventListener('dragstart',e=>e.preventDefault());
 map.addEventListener('click',e=>{if(moved>=6)return e.preventDefault();const a=e.target.closest('a');if(!a)return;e.preventDefault();location.hash=e.target.classList.contains('w')?a.dataset.id:nearest(e)||a.dataset.id});
 function nearest(e){const r=box.getBoundingClientRect(),x=v.x+(e.clientX-r.left-W/2)/v.k,y=v.y+(e.clientY-r.top-H/2)/v.k;let m=9e9,i;for(const l of by.values()){if(!ponds&&!named.has(l.id))continue;const[a,b,w,h]=l.box,d=Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))+l.acres*1e-5;if(d<m){m=d;i=l.id}}return i}
 map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();v=zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
-map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a;if(a){t.textContent=title(by.get(a.dataset.id));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
+map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a||a.dataset.id===cur?.id;if(!t.hidden){t.textContent=title(by.get(a.dataset.id));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 map.addEventListener('pointerleave',()=>$('tip').hidden=true);
 
 /* ---------- panel ---------- */
