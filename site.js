@@ -98,11 +98,11 @@ const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
 const icon=l=>{const[x,y,w,h]=l.box,m=Math.max(w,h)*1.08;return`<svg class="icon" viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" aria-hidden="true"><path d="${l.d}"/></svg>`};
 function home(){const hi=best('elev',-1),lo=best('elev',1);
   $('stage').className='';panel.innerHTML=`<h1>The <b>${LAKES.length}</b> Named Lakes of Emigrant Wilderness</h1><p>Inspired by Mike Mullen’s <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, this is a project to photograph all the named lakes in Emigrant Wilderness.</p>
-  <dl class="stats"><div class="jump got"><dt><a href="#lakes" data-s="done">Photographed</a></dt><dd id="done">–</dd></div><div class="jump left"><dt><a href="#lakes" data-s="todo">Unphotographed</a></dt><dd id="todo">–</dd></div>${fact('Highest Lake: '+go(hi),num(hi.elev)+' ft')}${fact('Lowest Lake: '+go(lo),num(lo.elev)+' ft')}${fact('Off-Trail Lakes',LAKES.filter(l=>l.trail>=.1).length)}</dl>
+  <dl class="stats"><div class="jump got"><dt><a href="#lakes" data-s="done">Photographed</a></dt><dd id="done">–</dd></div><div class="jump left"><dt><a href="#lakes" data-s="todo">Unphotographed</a></dt><dd id="todo">–</dd></div>${fact('Highest Lake: '+go(hi),num(hi.elev)+' ft')}${fact('Lowest Lake: '+go(lo),num(lo.elev)+' ft')}${fact('Off-Trail Lakes',LAKES.filter(l=>l.trail>=.1).length)}<div data-trip="first" hidden><dt>First Trip</dt><dd></dd></div><div data-trip="last" hidden><dt>Last Trip</dt><dd></dd></div><div class="jump" data-trip="count" hidden><dt><a href="#trips">Trips</a></dt><dd></dd></div><div class="jump" data-trip="miles" hidden><dt><a href="#trips">Miles Hiked</a></dt><dd></dd></div></dl>
   <div id="latest" hidden></div><div><h3>Lakes by Area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" class="name" data-r="${k}">${n}</a><span class="tally"><a href="#lakes" class="yes" data-r="${k}" data-s="done" title="Photographed in ${n}">–<i> photographed in ${n}</i></a><a href="#lakes" class="no" data-r="${k}" data-s="todo" title="Unphotographed in ${n}">–<i> unphotographed in ${n}</i></a><span>${LAKES.filter(l=>l.region===k).length} total</span></span></li>`).join('')}</ul></div>`;
   // An area name sets only the area and leaves the photo filter alone. A count sets both.
   for(const a of panel.querySelectorAll('[data-r],[data-s]'))a.onclick=e=>{e.preventDefault();$('reg').value=a.dataset.r||'';$('q').value='';if(a.dataset.s)$('state').value=a.dataset.s;grid();$('lakes').scrollIntoView()};latest()}
-function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n;
+function latest(){const b=$('latest');if(!b)return;tripStats();if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n;
     for(const a of document.querySelectorAll('#areas [data-s]'))a.firstChild.textContent=LAKES.filter(l=>l.region===a.dataset.r&&has(l.id)===(a.dataset.s==='done')).length}
   const d=[...docs].filter(([i,x])=>by.has(i)&&full(x)).sort((a,b)=>String(b[1].visited||'').localeCompare(String(a[1].visited||''))).slice(0,6);
   b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with Field Notes'}),...d.map(([i,x])=>el('a',{href:'#'+i,className:todo(i)?'todo':''},el('strong',{className:'name',innerHTML:esc(by.get(i).name)+icon(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
@@ -237,7 +237,7 @@ async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true
 async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
   b.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
 const when=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid()}
+function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();tripPage()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
@@ -256,12 +256,48 @@ function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$(
   $('grid').innerHTML=a.map(l=>{const[x,y,w,h]=l.box,S=112;return`<li><a href="#${l.id}"${todo(l.id)?' class="todo"':''}><svg viewBox="${x} ${y+h/2-S/2} ${S} ${S}" preserveAspectRatio="xMinYMid" aria-hidden="true"><path d="${l.d}"/></svg><div><strong>${esc(l.name)}</strong><span>${ac(l.acres)} acres, ${num(l.elev)} ft</span>${has(l.id)?got(l.id):''}</div></a></li>`}).join('')}
 for(const i of['q','reg','state'])$(i).addEventListener('input',grid);
 
+/* ---------- trips ---------- */
+// Saved trips live in one document beside the lakes: {trips:[{id,start,end,name,miles}]}. Visits outside every saved
+// trip still show: visit dates on back-to-back days count as one trip. A trip's lakes are the ones visited on its dates.
+let trip=null;
+const nextDay=d=>new Date(Date.parse(d)+864e5).toISOString().slice(0,10), isDay=d=>/^\d{4}-\d\d-\d\d$/.test(d);
+function trips(){const saved=(docs.get('trips')?.trips||[]).filter(t=>isDay(t.start)).map(t=>({...t,end:isDay(t.end)&&t.end>=t.start?t.end:t.start,saved:true}));
+  const seen=LAKES.map(l=>[docs.get(l.id)?.visited,l]).filter(([d])=>isDay(d)).sort((a,b)=>a[0].localeCompare(b[0])),out=[...saved];let open=null;
+  for(const[d]of seen){if(saved.some(t=>d>=t.start&&d<=t.end))continue;if(open&&d<=nextDay(open.end))open.end=d;else out.push(open={id:'visit-'+d,start:d,end:d})}
+  for(const t of out)t.lakes=seen.filter(([d])=>d>=t.start&&d<=t.end).map(([,l])=>l);return out.sort((a,b)=>b.start.localeCompare(a.start))}
+const short=d=>day(d).replace(/^(\w{3})\w+/,'$1');
+function span2(a,b){if(a===b)return short(a);const[x,y]=[short(a),short(b)];return a.slice(0,7)===b.slice(0,7)?x.replace(/,.*/,'')+'–'+ +b.slice(8)+', '+b.slice(0,4):(a.slice(0,4)===b.slice(0,4)?x.replace(/,.*/,''):x)+' – '+y}
+const miles=t=>+t.miles>0?+t.miles:0, mi=n=>num(Math.round(n*10)/10);
+// The + means some trips have no miles saved yet, so the real total is higher.
+function tripTotals(){const a=trips(),m=a.reduce((n,t)=>n+miles(t),0);return a.length?{first:short(a.at(-1).start),last:short(a.map(t=>t.end).sort().at(-1)),count:String(a.length),miles:m?mi(m)+(a.every(miles)?'':'+'):assets&&db?'–':''}:{}}
+function tripStats(){const t=storage==='on'?tripTotals():{};for(const d of document.querySelectorAll('[data-trip]')){const x=t[d.dataset.trip];d.hidden=!x;d.querySelector('dd').textContent=x||''}}
+function tripPage(force){if($('trips').hidden||trip&&!force)return;const own=!!(assets&&db)&&storage==='on',a=trips(),t=tripTotals(),b=[];
+  $('tripsum').innerHTML=a.length?`<dl class="stats">${fact('First Trip',t.first)}${fact('Last Trip',t.last)}${fact('Trips',t.count)}${t.miles?fact('Miles Hiked',t.miles):''}</dl>`:'';
+  if(own&&trip?.id!=='new'){const n=el('button',{type:'button',id:'addtrip',textContent:'Add trip'});n.onclick=()=>openTrip({id:'new',start:'',end:'',name:'',miles:''});b.push(n)}
+  if(trip?.id==='new')b.push(el('article',{},tripForm()));
+  for(const x of a){if(trip?.id===x.id){b.push(el('article',{},tripForm()));continue}
+    const when=span2(x.start,x.end),info=[x.name&&when,miles(x)?mi(miles(x))+(miles(x)===1?' mile':' miles'):own?'Miles not added yet':''].filter(Boolean).join(' · ');
+    const e=own&&el('button',{type:'button',textContent:'Edit','aria-label':'Edit '+(x.name||when)});if(e)e.onclick=()=>openTrip(x);
+    b.push(el('article',{},el('div',{className:'row'},el('h2',{textContent:x.name||when}),...e?[e]:[]),...info?[el('p',{textContent:info})]:[],...x.lakes.length?[el('p',{className:'chips'},...x.lakes.map(l=>el('a',{href:'#'+l.id,textContent:l.name})))]:[]))}
+  if(!a.length&&!trip)b.push(el('p',{textContent:storage==='wait'?'Loading trips…':storage==='off'?'Trips could not be loaded. Try refreshing the page.':'No trips yet.'}));
+  $('triplist').replaceChildren(...b)}
+function openTrip(x){trip={...x};say('','tripmsg');tripPage(true);$('tstart').focus()}
+function tripForm(){const w=trip,f=(id,type,k,label,o={})=>{const i=el('input',{id,type,value:w[k]??'',...o});i.oninput=()=>w[k]=i.value;return el('label',{},label,i)};
+  const ok=el('button',{className:'main',textContent:'Save'}),no=el('button',{type:'button',textContent:'Cancel'}),rm=el('button',{type:'button',className:'remove',textContent:'Remove trip'});
+  const done=m=>{trip=null;tripPage(true);say(m,'tripmsg')},write=async(change,m)=>{ok.disabled=rm.disabled=true;say('Saving…','tripmsg');try{await save('trips',x=>({trips:change((x.trips||[]).filter(t=>t.id!==w.id))}));if(trip===w)done(m)}catch(e){ok.disabled=rm.disabled=false;say('Not saved: '+(e?.message||'no connection')+'. Try again.','tripmsg')}};
+  no.onclick=()=>done('');rm.onclick=()=>{if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Remove for good?';return}write(a=>a,'Trip removed.')};
+  const form=el('form',{},f('tstart','date','start','First day',{required:true}),f('tend','date','end','Last day'),f('tname','text','name','Name (optional)',{maxLength:120}),f('tmiles','number','miles','Miles hiked',{min:'0',max:'999',step:'0.1',inputMode:'decimal'}),el('div',{className:'row'},ok,no,...w.saved?[rm]:[]));
+  form.onsubmit=e=>{e.preventDefault();const end=w.end||w.start;if(end<w.start)return say('The last day is before the first day.','tripmsg');
+    write(a=>[...a,{id:w.saved?w.id:'t'+Date.now().toString(36),start:w.start,end,name:(w.name||'').trim(),miles:+w.miles>0?+w.miles:null}],'Saved.')};
+  return form}
+
 /* ---------- routes ---------- */
+const PAGES=['trips','credits','about'];
 // Links from before these lakes were split.
 const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake'};
-function route(first){const h0=location.hash.slice(1),h=MOVED[h0]||h0,l=by.get(h)||null,was=cur,page=['credits','about'].includes(h)?h:'';
-  // Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
-  document.body.classList.toggle('solo',!!page);for(const i of['credits','about'])$(i).hidden=i!==page;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
+function route(first){const h0=location.hash.slice(1),h=MOVED[h0]||h0,l=by.get(h)||null,was=cur,page=PAGES.includes(h)?h:'';
+  // Trips, Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
+  document.body.classList.toggle('solo',!!page);for(const i of PAGES)$(i).hidden=i!==page;if(page==='trips'){trip=null;tripPage(true)}for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
   if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
   else{form=null;if(first===true||was||!panel.firstChild){home();fly(whole())}h==='lakes'?$('lakes').scrollIntoView():first!==true&&scrollTo(0,0)}}

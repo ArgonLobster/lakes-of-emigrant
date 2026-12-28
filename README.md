@@ -11,6 +11,7 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
   (an optional `reports` text replaces that lake's public description from `notes.js`)
   (a photo with `"hidden": true` is left off the page)
   (`noted` is when that lake's notes last changed, `described` when its public description did)
+  (an optional `trips` entry holds trips: `{"trips": [{ "id", "start", "end", "name", "miles" }]}`; without it, trips are worked out from the visit dates)
 - `photos/`: one JPEG per photo, named by the `id` in `field-notes.json`
 
 ```json

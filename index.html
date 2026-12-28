@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a simple outline map with a dot for each named lake, and a switch to a shaded relief map or a satellite photo. Pick any lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, and a tally of lakes photographed and still to go. A lake atlas, trail journal and photo log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@200;300;400;600;700&display=swap">
 <link rel="stylesheet" href="site.css"></head><body>
-<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">Lakes</a><a href="#credits">Notes</a><a href="#about">About Me</a></nav></header>
+<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">Lakes</a><a href="#trips">Trips</a><a href="#credits">Notes</a><a href="#about">About Me</a></nav></header>
 <main>
 <div id="stage">
   <section id="panel" aria-live="polite"></section>
@@ -18,6 +18,7 @@
   <div class="tools"><label>Find a lake<input id="q" type="search" autocomplete="off"></label><label>Area<select id="reg"></select></label><label>Photos<select id="state"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">Unphotographed</option></select></label></div>
   <p id="count" role="status"></p><ul id="grid"></ul></section>
 </div>
+<section id="trips" class="band page" hidden><h1>Trips</h1><div id="tripsum"></div><p id="tripmsg" class="cap" role="status"></p><div id="triplist"></div></section>
 <section id="credits" class="band page" hidden><h1>Notes</h1><div class="cols"><div>
   <p>How this site was put together, and where the information comes from.</p>
   <h2>The Maps</h2>
