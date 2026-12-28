@@ -201,16 +201,18 @@ function dotsDraw(){for(const m of[link,spots])for(const[i,a]of m)a.classList.to
 
 /* ---------- directory ---------- */
 $('reg').innerHTML='<option value="">All areas</option>'+Object.entries(REGIONS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+// "Photographed", which turns into the visit date on hover.
+const got=id=>{const d=day(docs.get(id).visited).replace(/^(\w{3})\w+/,'$1');return`<span class="got${d?' dated':''}"><span>Photographed</span>${d?`<span class="when">${d}</span>`:''}</span>`};
 function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,o=$('sort').value,st=$('state').value;
   const a=LAKES.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id))).sort((a,b)=>o==='name'?a.name.localeCompare(b.name):b[o]-a[o]);
   $('count').textContent=a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try part of the name, or all areas.';
-  $('grid').innerHTML=a.map(l=>{const[x,y,w,h]=l.box,S=112;return`<li><a href="#${l.id}"${todo(l.id)?' class="todo"':''}><svg viewBox="${x+w/2-S/2} ${y+h/2-S/2} ${S} ${S}" aria-hidden="true"><path d="${l.d}"/></svg><div><strong>${esc(l.name)}</strong><span>${ac(l.acres)} acres, ${num(l.elev)} ft</span>${has(l.id)?'<span class="got">Photographed</span>':''}</div></a></li>`}).join('')}
+  $('grid').innerHTML=a.map(l=>{const[x,y,w,h]=l.box,S=112;return`<li><a href="#${l.id}"${todo(l.id)?' class="todo"':''}><svg viewBox="${x+w/2-S/2} ${y+h/2-S/2} ${S} ${S}" aria-hidden="true"><path d="${l.d}"/></svg><div><strong>${esc(l.name)}</strong><span>${ac(l.acres)} acres, ${num(l.elev)} ft</span>${has(l.id)?got(l.id):''}</div></a></li>`}).join('')}
 /* unnamed lakes: their own list, shown or hidden with the switch */
 function plist(){$('pondbox').hidden=!ponds;if(!ponds)return;const q=$('pq').value.trim().toLowerCase(),st=$('pstate').value,o=$('psort').value,near=l=>l.where.replace(/^.* of /,'');
   const a=SMALL.filter(l=>(!q||(l.name+' '+l.where).toLowerCase().includes(q))&&(!st||(st==='done')===has(l.id))).sort((a,b)=>o==='near'?near(a).localeCompare(near(b))||parseFloat(a.where)-parseFloat(b.where):b[o]-a[o]);
   const n=SMALL.filter(l=>has(l.id)).length;$('pcount').textContent=(a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try another named lake.')+(storage==='on'?` · ${n} of ${SMALL.length} photographed`:'');
   $('pmore').hidden=all||a.length<=48;$('pmore').textContent=`Show all ${a.length}`;
-  $('plist').innerHTML=(all?a:a.slice(0,48)).map(l=>`<li><a href="#${l.id}"><strong>${esc(l.name==='Unnamed lake'?l.where:l.name+', '+l.where)}</strong><span>${ac(l.acres)} acre${l.acres===1?'':'s'}, ${num(l.elev)} ft</span>${has(l.id)?'<span class="got">Photographed</span>':''}</a></li>`).join('')}
+  $('plist').innerHTML=(all?a:a.slice(0,48)).map(l=>`<li><a href="#${l.id}"><strong>${esc(l.name==='Unnamed lake'?l.where:l.name+', '+l.where)}</strong><span>${ac(l.acres)} acre${l.acres===1?'':'s'}, ${num(l.elev)} ft</span>${has(l.id)?got(l.id):''}</a></li>`).join('')}
 for(const i of['pq','pstate','psort'])$(i).addEventListener('input',plist);$('pmore').onclick=()=>{all=true;plist()};
 function setPonds(on,keep){ponds=on;$('ponds1').checked=$('ponds2').checked=on;map.classList.toggle('ponds',on);if(keep)try{localStorage.setItem('ponds',on?'1':'')}catch{}
   dotsDraw();if(!on&&cur&&!named.has(cur.id))location.hash='home'}
