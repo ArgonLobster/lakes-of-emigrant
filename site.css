@@ -43,17 +43,12 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 #count{color:var(--soft);margin-block:14px 8px;font-size:15px}
 #grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
 #grid a{display:grid;grid-template-rows:148px auto;text-decoration:none;color:var(--ink);height:100%}#grid svg{width:100%;height:148px;overflow:hidden}#grid path{fill:var(--water)}
-li .got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated span:not(.when){display:none}a:is(:hover,:focus-visible) .when{display:inline}
 #grid a.todo path{fill:var(--mark)}#grid a:hover strong{text-decoration:underline}#grid strong{display:block;line-height:1.2;font-size:18px}#grid span{font-size:15px;color:var(--soft)}
-
 .chips{display:flex;flex-wrap:wrap;gap:4px 16px}.chips a{display:inline-flex;min-height:36px;align-items:center}
-
-
 #latest a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;min-height:44px;padding-block:6px;border-bottom:1px solid var(--line);text-decoration:none}#latest a:hover strong{text-decoration:underline}#latest span{font-size:15px}
 /* Section headings: a thin blue line underneath. */
 #panel h2,#panel h3{border-bottom:1.5px solid #7bbceb;font-size:22px;font-weight:600;line-height:1.25;padding:0 0 8px}
 #panel h2,#panel h3{margin:18px 0 0}#latest h2,#latest+div h3{margin-bottom:6px}
-
 [hidden]{display:none!important}
 .name{display:inline-flex;align-items:center;gap:10px}.icon{flex:none;width:26px;height:26px}.icon path{fill:var(--water)}
 /* home page: outline map */
@@ -64,12 +59,10 @@ li .got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated sp
 #mode{position:absolute;right:12px;bottom:12px;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}#mode button{border:0;border-radius:0}#mode [aria-pressed=true]{background:var(--link);color:var(--bg)}#mode :focus-visible{outline-offset:-3px}
 #stage #mapbox:not(.detail){background:var(--bg)}#sketch .here{pointer-events:none}#sketch .here .ring{r:calc(var(--u)*8.5);fill:var(--bg);stroke:var(--ink);stroke-width:1px;vector-effect:non-scaling-stroke}#sketch .here circle:not(.ring){r:calc(var(--u)*6)}#sketch .here circle.todo{fill:var(--mark)}#sketch .here text{font-size:calc(var(--u)*15);font-weight:700;letter-spacing:0;text-transform:none;fill:var(--ink);transform:translateY(calc(var(--u)*-18))}.page p{max-width:68ch;margin:16px 0 0}
 @media(max-width:600px){.lake #sketch>text{display:none}#sketch text{font-size:calc(var(--u)*8);letter-spacing:.06em;stroke-width:3px}#sketch .creek{stroke-width:1.8}#sketch .line{stroke-width:2.5}#sketch circle{r:calc(var(--u)*4)}#sketch .todo circle{r:calc(var(--u)*3.2)}#mode button{min-height:36px;padding:6px 14px;font-size:14px}}
-
 /* Satellite: lakes are outlines so the photo shows through */
 .sat #map .veil{fill:#000;opacity:.4}.sat #map .edge{stroke:#fff}.sat #map .trail{stroke:#ffe9a8;opacity:.75}.sat #map .out,.sat #map .stream{display:none}
 .sat #map .w{fill:#0000;stroke:#7cc4ff;stroke-width:1.6}.sat #map a.todo .w{fill:#0000;stroke:#ff6b57}.sat #map a:hover .w,.sat #map a.on .w{stroke:#fff;stroke-width:2.2}
 .sat #map text,.sat #map text.minor{fill:#fff;stroke:#000b}.sat #map .head{fill:#fff}
-
 /* About: text beside the area map */
 .page .cols{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:start}.page .cap{margin-top:12px;color:var(--soft);font-size:15px}
 #areamap{display:block;width:100%}#areamap path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}#areamap .line{stroke:var(--ink);stroke-width:3}#areamap .creek{stroke:light-dark(#b4babe,#5d666c);stroke-width:2;opacity:.6}#areamap .split{stroke:var(--soft);stroke-width:1.3;stroke-dasharray:5 5}

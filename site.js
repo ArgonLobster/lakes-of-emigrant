@@ -250,8 +250,8 @@ function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.cla
 
 /* ---------- directory ---------- */
 $('reg').innerHTML='<option value="">All areas</option>'+Object.entries(REGIONS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-// "Photographed", which turns into the visit date on hover.
-const got=id=>{const d=day(docs.get(id).visited).replace(/^(\w{3})\w+/,'$1');return`<span class="got${d?' dated':''}"><span>Photographed</span>${d?`<span class="when">${d}</span>`:''}</span>`};
+// The visit date of a photographed lake, or "Photographed" when no date is saved.
+const got=id=>`<span class="got">${day(docs.get(id).visited).replace(/^(\w{3})\w+/,'$1')||'Photographed'}</span>`;
 function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$('state').value;
   const a=LAKES.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id))).sort((a,b)=>b.acres-a.acres);
   $('count').textContent=a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try part of the name, or all areas.';
