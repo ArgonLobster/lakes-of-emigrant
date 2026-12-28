@@ -6,11 +6,11 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 - `index.html`, `site.css`, `site.js`: the site
 - `geo.js`: map shapes, creeks and lake measurements, generated from U.S. Geological Survey data
 - `contours.js`: contour lines, summits and creeks for the map on each lake page, from USGS elevation (3DEP) and hydrography (NHD) data
-- `notes.js`: background notes, area names and area lines, edited by hand
+- `notes.js`: public descriptions, area names and area lines, edited by hand
 - `field-notes.json`: visit dates, notes and photo captions, by lake
-  (an optional `reports` text replaces that lake's trip report notes from `notes.js`)
+  (an optional `reports` text replaces that lake's public description from `notes.js`)
   (a photo with `"hidden": true` is left off the page)
-  (`noted` is when that lake's notes last changed)
+  (`noted` is when that lake's notes last changed, `described` when its public description did)
 - `photos/`: one JPEG per photo, named by the `id` in `field-notes.json`
 
 ```json

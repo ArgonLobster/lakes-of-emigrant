@@ -23,7 +23,7 @@ button:hover,.btn:hover{background:var(--bar)}.main{background:var(--link);color
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px}#zoom button{background:var(--bg);color:var(--ink);border-color:var(--line);min-width:44px;justify-content:center}
 #tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:4px;font-size:15px;font-weight:600;max-width:260px}
-#journal,#mine{display:grid;gap:14px}#journal:empty{display:none}#notes{display:grid;gap:12px}
+#journal,#mine{display:grid;gap:14px}#journal:empty{display:none}#notes,#about-lake,#reports{display:grid;gap:12px}#notes[hidden],#about-lake[hidden]{display:none}
 #editor form{display:grid;gap:12px}#journal label,#editor label{display:grid;gap:5px;font-weight:600;font-size:16px}
 input,textarea,select{font:16px/1.45 Mulish,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}textarea{min-height:130px;resize:vertical}
 input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.btn:focus-within{outline:3px solid var(--mark)}
@@ -90,5 +90,5 @@ body:not(.about) #about,.about :is(#stage,#below){display:none}#about h1{max-wid
 .arrow{position:absolute;top:calc(var(--tall)/2 - 22px);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);border-color:var(--line);opacity:.92}.arrow[hidden]{display:none}.arrow.previous{left:8px}.arrow.next{right:8px}.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .photoset{display:grid;gap:14px}
 .facts .chips a{min-height:28px}
-#panel #noted{font-size:14.5px;color:var(--soft)}
+#panel #noted,#panel #described{font-size:14.5px;color:var(--soft)}
 #panel #topo{margin-top:28px}

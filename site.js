@@ -112,12 +112,13 @@ function lakePage(l){const bits=[];
   $('stage').className='lake';const tr=l.trail<.06?'':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
-  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div><p id="noted" class="cap" hidden></p></section>
+  <section id="notes"><h3>Notes</h3><div id="mine"></div><p id="noted" class="cap" hidden></p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
-  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
+  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
+  <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */
@@ -170,7 +171,7 @@ const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
 let last='';
 function journal(force){const j=$('journal');if(!j||!cur)return;reports();const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
-  // Photos sit under the lake's name. The written notes go in the Notes section, above the trip reports.
+  // Photos sit under the lake's name. The owner's own notes go in the Notes section; the public description is at the bottom of the page.
   const own=!!(assets&&db),pics=pictures(x?.photos),k=[],n=[];
   const old=$('journal').querySelector('.strip')?.scrollLeft||0;
   if(pics.length)k.push(gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
@@ -180,8 +181,10 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   const seen=day(x?.visited).replace(/^(\w{3})\w+/,'$1');$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
   if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
   if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
-  else if(!x?.text&&!reportText(cur.id))n.push(el('p',{textContent:'No notes yet.'}));
-  $('mine').replaceChildren(...n);const wrote=storage!=='wait'&&(x?.text||reportText(cur.id));$('noted').hidden=!wrote;$('noted').textContent=wrote?'Last modified '+when(x?.noted||NOTES_DATE):'';
+  else if(!x?.text)n.push(el('p',{textContent:'No notes yet.'}));
+  $('mine').replaceChildren(...n);const stamp=(id,on,d)=>{$(id).hidden=!on;$(id).textContent=on?'Last modified '+when(d):''},said=storage!=='wait'&&!!reportText(cur.id);
+  // An empty Notes section only shows to the owner, who can fill it in.
+  $('notes').hidden=storage==='on'&&!own&&!x?.text;stamp('noted',x?.text&&x.noted,x?.noted);$('about-lake').hidden=!said;stamp('described',said,x?.described||NOTES_DATE);
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
 // Panoramas (twice as wide as tall, or more) each fill the width, on top. Of the rest, one photo fills the width and
@@ -201,15 +204,15 @@ function strip(figs){
   const back=arrow(-1,'Previous','M15 5l-7 7 7 7'),on=arrow(1,'Next','M9 5l7 7-7 7'),ends=()=>{back.hidden=t.scrollLeft<4;on.hidden=t.scrollLeft>t.scrollWidth-t.clientWidth-4};
   t.addEventListener('scroll',ends,{passive:true});t.addEventListener('load',ends,true);const w=new ResizeObserver(()=>t.isConnected?ends():w.disconnect());w.observe(t);
   return el('div',{className:'gallery'},t,back,on)}
-// One form for the visit date, notes, trip report notes and photo captions.
+// One form for the visit date, notes, public description and photo captions.
 function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000}),q=el('textarea',{id:'reporttext',value:form.reports,maxLength:20000}),src0=original(form.id);
   d.oninput=()=>form.visited=d.value;t.oninput=()=>form.text=t.value;q.oninput=()=>form.reports=q.value;
-  const undo=el('button',{type:'button',textContent:'Restore original trip reports',hidden:!src0||form.reports===src0});undo.onclick=()=>{q.value=form.reports=src0;undo.hidden=true};q.addEventListener('input',()=>undo.hidden=!src0||q.value===src0);
-  const ok=el('button',{className:'main',textContent:'Save'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),el('label',{},'Trip report notes',q),el('div',{className:'row'},undo),...pics.map((p,n)=>{const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;return el('label',{},pics.length>1?`Caption for photo ${n+1}`:'Photo caption',i)}),el('div',{className:'row'},ok,no));
+  const undo=el('button',{type:'button',textContent:'Restore original description',hidden:!src0||form.reports===src0});undo.onclick=()=>{q.value=form.reports=src0;undo.hidden=true};q.addEventListener('input',()=>undo.hidden=!src0||q.value===src0);
+  const ok=el('button',{className:'main',textContent:'Save'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),el('label',{},'Public description',q),el('div',{className:'row'},undo),...pics.map((p,n)=>{const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;return el('label',{},pics.length>1?`Caption for photo ${n+1}`:'Photo caption',i)}),el('div',{className:'row'},ok,no));
   const close=()=>{journal(true);$('edit').focus()};no.onclick=()=>{form=null;close()};
-  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…','notemsg');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),...w.reports===w.was?{}:{reports:w.reports.trim()===original(w.id)?null:w.reports.trim()},...w.text.trim()!==(x.text||'')||w.reports!==w.was?{noted:new Date().toISOString()}:{},photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;if(cur?.id===w.id){close();say('Saved.','notemsg')}}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.','notemsg')}};
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…','notemsg');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),...w.reports===w.was?{}:{reports:w.reports.trim()===original(w.id)?null:w.reports.trim()},...w.text.trim()!==(x.text||'')?{noted:new Date().toISOString()}:{},...w.reports!==w.was?{described:new Date().toISOString()}:{},photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;if(cur?.id===w.id){close();say('Saved.','notemsg')}}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.','notemsg')}};
   return f}
-// Trip report notes start as the text in notes.js. An edit is saved with the lake as `reports` and shown instead.
+// Public descriptions start as the text in notes.js. An edit is saved with the lake as `reports` and shown instead.
 const original=id=>(NOTES[id]||[]).join('\n\n'), reportText=id=>docs.get(id)?.reports??original(id);
 function reports(){const b=$('reports');if(b&&cur)b.replaceChildren(...reportText(cur.id).split(/\n\s*\n/).filter(t=>t.trim()).map(t=>el('p',{className:'entry',textContent:t.trim()})))}
 // One write at a time. Always starts from what is stored now, so a photo added elsewhere is kept.
