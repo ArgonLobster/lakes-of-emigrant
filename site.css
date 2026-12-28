@@ -28,7 +28,7 @@ button:hover,.btn:hover{background:var(--bar)}.main{background:var(--link);color
 input,textarea,select{font:16px/1.45 Mulish,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:44px}textarea{min-height:130px;resize:vertical}
 input[type=file]{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.btn:focus-within{outline:3px solid var(--mark)}
 .entry{white-space:pre-wrap;overflow-wrap:anywhere}.photos{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.off img{opacity:.4}#journal .vis,.vis{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.vis input{width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--mark)}#reports{display:grid;gap:12px}#dam,#damphotos,#dampics{display:grid;gap:12px}#dampics{margin-top:24px}#damadd{align-items:end}#damadd label:first-child{display:grid;gap:5px;font-weight:600;font-size:16px;flex:0 1 260px}#reports:empty,#reports [role=status]:empty,#dam [role=status]:empty,#dams [role=status]:empty{display:none}figure img{width:100%;height:auto;display:block;border-radius:4px;background:var(--bar)}
+figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.off img{opacity:.4}#journal .vis,.vis{font-weight:600;font-size:16px;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.vis input{width:22px;height:22px;min-height:0;margin:0;padding:0;accent-color:var(--mark)}#reports{display:grid;gap:12px}#reports:empty,#reports [role=status]:empty{display:none}figure img{width:100%;height:auto;display:block;border-radius:4px;background:var(--bar)}
 #msg:empty{display:none}
 #map .w{fill:var(--water);stroke:var(--wline);stroke-width:1;vector-effect:non-scaling-stroke}
 #map a .hit{fill:#0000;stroke:#0000;stroke-width:16;vector-effect:non-scaling-stroke;pointer-events:all;cursor:pointer}
@@ -52,15 +52,15 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 #grid a{display:grid;grid-template-rows:148px auto;text-decoration:none;color:var(--ink);height:100%}#grid svg{width:100%;height:148px;overflow:hidden}#grid path{fill:var(--water)}
 li .got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated span:not(.when){display:none}a:is(:hover,:focus-visible) .when{display:inline}
 #grid a.todo path{fill:var(--mark)}#grid a:hover strong{text-decoration:underline}#grid strong{display:block;line-height:1.2;font-size:18px}#grid span{font-size:15px;color:var(--soft)}
-.deep{background:var(--deep)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 56px;margin-top:26px}.cols>div{display:grid;gap:14px;align-content:start}
+
 .chips{display:flex;flex-wrap:wrap;gap:4px 16px}.chips a{display:inline-flex;min-height:36px;align-items:center}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 36px;margin-block:26px}.rules>div{border-top:2px solid var(--creek);padding-top:12px;display:grid;gap:6px;align-content:start}
 footer{background:var(--deep);color:var(--soft);font-size:15px;display:grid;gap:6px;padding-block:24px!important}footer p{max-width:none!important;margin:0!important}
 #latest a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;min-height:44px;padding-block:6px;border-bottom:1px solid var(--line);text-decoration:none}#latest a:hover strong{text-decoration:underline}#latest span{font-size:15px}
 /* Section headings: a thin blue line underneath. */
-#panel h2,#panel h3,.deep h3{border-bottom:1.5px solid #7bbceb;font-size:22px;font-weight:600;line-height:1.25;padding:0 0 8px}
+#panel h2,#panel h3{border-bottom:1.5px solid #7bbceb;font-size:22px;font-weight:600;line-height:1.25;padding:0 0 8px}
 #panel h2,#panel h3{margin:18px 0 0}#latest h2,#latest+div h3{margin-bottom:6px}#panel .chips{margin-top:8px}
-.deep .cols h3:not(:first-child){margin-top:14px}
+
 [hidden]{display:none!important}
 .name{display:inline-flex;align-items:center;gap:10px}.icon{flex:none;width:26px;height:26px}.icon path{fill:var(--water)}
 /* home page: outline map */
