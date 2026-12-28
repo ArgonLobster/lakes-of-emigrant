@@ -33,6 +33,11 @@ const sketch=$('sketch'),spots=new Map(),SK=[80,80,1140,1280];sketch.setAttribut
 s('path',{d:GEO.outline},s('clipPath',{id:'inside'},sketch));s('path',{class:'creek',d:GEO.creeks,'clip-path':'url(#inside)'},sketch);s('path',{class:'line',d:GEO.outline},sketch);
 for(const[n,x,y,a]of GEO.creekNames)s('text',{x,y,'text-anchor':'middle',transform:`rotate(${a} ${x} ${y})`},sketch).textContent=n;
 for(const l of LAKES){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':title(l)},sketch);s('circle',{cx:l.x,cy:l.y},a);spots.set(l.id,a)}
+/* the same outline split into areas, in the About section */
+const areaMap=$('areamap'),areaDots=new Map();areaMap.setAttribute('viewBox',SK.join(' '));
+{const g=s('g',{'clip-path':'url(#inside2)'},areaMap);s('path',{d:GEO.outline},s('clipPath',{id:'inside2'},g));s('path',{class:'creek',d:GEO.creeks},g);s('path',{class:'split',d:AREA_LINES},g);s('path',{class:'line',d:GEO.outline},areaMap);
+for(const l of LAKES)areaDots.set(l.id,s('circle',{cx:l.x,cy:l.y},areaMap));
+for(const[x,y,...n]of AREA_NAMES){const t=s('text',{x,y,'text-anchor':'middle'},areaMap);n.forEach((w,i)=>{s('tspan',{x,dy:i?'1.15em':0},t).textContent=w+(i<n.length-1?' ':'')})}}
 // Marks the lake whose page is open, named or not.
 const here=s('g',{class:'here'},sketch);
 function mark(l){here.replaceChildren();if(!l)return;const f=(l.x-SK[0])/SK[2],end=f>.6,mid=f>=.4&&!end;s('circle',{class:'ring',cx:l.x,cy:l.y},here);s('circle',{class:todo(l.id)?'todo':'',cx:l.x,cy:l.y},here);
@@ -176,7 +181,7 @@ async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true
   catch(e){c.disabled=false;c.checked=!on;done(id,'Not changed: '+(e?.message||'no connection'))}}
 async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
   b.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
-function dotsDraw(){for(const m of[link,spots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();plist()}
+function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();plist()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
