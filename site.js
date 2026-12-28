@@ -101,8 +101,8 @@ function lakePage(l){const n=named.has(l.id),bits=[];
   if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');if(NO_STOCK.includes(l.id))bits.push('No holding stock within a quarter mile.');
   if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
   $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
-  panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a>${n?`<a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a>`:''}</div><div><h1>${esc(l.name)}</h1><p>${esc(n?REGIONS[l.region]:l.where)}</p></div>
-  <dl class="facts">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${n?fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft'):''}</dl>
+  panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a>${n?`<a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a>`:''}</div><div class="title"><div><h1>${esc(l.name)}</h1><p>${esc(n?REGIONS[l.region]:l.where)}</p></div>
+  <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${n?fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft'):''}</dl></div>
   <section id="journal" aria-label="Your notes and photos"></section>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   <section id="reports" aria-label="From trip reports"></section>
