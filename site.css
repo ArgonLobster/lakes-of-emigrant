@@ -38,7 +38,7 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 #map .edge{fill:none;stroke:var(--ink);stroke-width:2.2;vector-effect:non-scaling-stroke}#map .veil{fill:var(--bg);opacity:.5}
 #map .shape{pointer-events:none}#map text{pointer-events:none;font-family:Mulish,system-ui,sans-serif;font-weight:700;fill:var(--ink);stroke:var(--halo);paint-order:stroke;stroke-linejoin:round}
 #map text.minor{font-weight:400;fill:var(--soft)}#map .head{fill:var(--ink)}#grid .got{display:block;color:var(--ink);font-weight:700}#grid .got::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--water);margin-right:6px}#map .note{fill:#fff!important;stroke:var(--mark)!important}#map .has{fill:var(--mark);stroke:#fff}
-.lede{max-width:64ch;color:var(--soft);margin-top:12px}#lakes .lede{margin-inline:auto;max-width:1240px}
+.lede{max-width:64ch;color:var(--soft);margin-top:12px}#lakes>*{max-width:none;margin-inline:0}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}.tools label{display:grid;gap:4px;font-size:15px;font-weight:600}
 #count{color:var(--soft);margin-block:14px 8px;font-size:15px}
 #grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
