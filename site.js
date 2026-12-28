@@ -110,7 +110,7 @@ function lakePage(l){const bits=[];
   if(ONE_NIGHT.includes(l.id))bits.push('One-night camping limit.');
   if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
   $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
-  panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a></div><div class="title"><div><h1>${esc(l.name)}</h1><p>${esc(REGIONS[l.region])}</p></div>
+  panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
   <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}</dl></div>
   <section id="journal" aria-label="Photos"></section>
   <h3>Lake Details</h3>
@@ -178,10 +178,11 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
     if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
   if(own){const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'msg',role:'status'}))}
   $('journal').replaceChildren(...k);
+  const seen=day(x?.visited).replace(/^(\w{3})\w+/,'$1');$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
   if(form)n.push(editor(pics));
-  else{if(x?.visited)n.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
+  else{if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
     if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
-    else if(!x?.text&&!x?.visited&&!reportText(cur.id))n.push(el('p',{textContent:'No notes yet.'}));
+    else if(!x?.text&&!reportText(cur.id))n.push(el('p',{textContent:'No notes yet.'}));
     if(own){const e=el('button',{type:'button',id:'edit',textContent:x?.text||x?.visited?'Edit notes':'Write notes',className:'main'});e.onclick=()=>{form={id:cur.id,visited:x?.visited||'',text:x?.text||'',caps:{}};journal(true);$('text').focus()};n.push(el('div',{className:'row'},e))}}
   n.push(el('p',{id:'notemsg',role:'status'}));$('mine').replaceChildren(...n)}
 function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000});
