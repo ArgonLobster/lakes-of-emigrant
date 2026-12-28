@@ -50,7 +50,7 @@ figure{margin:0;display:grid;gap:6px}figure:first-child{grid-column:1/-1}figure.
 #count{color:var(--soft);margin-block:14px 8px;font-size:15px}
 #grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
 #grid a{display:grid;grid-template-rows:148px auto;text-decoration:none;color:var(--ink);height:100%}#grid svg{width:100%;height:148px;overflow:hidden}#grid path{fill:var(--water)}
-.got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated span:not(.when){display:none}a:is(:hover,:focus-visible) .when{display:inline}
+li .got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated span:not(.when){display:none}a:is(:hover,:focus-visible) .when{display:inline}
 #grid a.todo path{fill:var(--mark)}#grid a:hover strong{text-decoration:underline}#grid strong{display:block;line-height:1.2;font-size:18px}#grid span{font-size:15px;color:var(--soft)}
 .deep{background:var(--deep)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 56px;margin-top:26px}.cols>div{display:grid;gap:14px;align-content:start}
 .chips{display:flex;flex-wrap:wrap;gap:4px 16px}.chips a{display:inline-flex;min-height:36px;align-items:center}
