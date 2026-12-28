@@ -174,10 +174,11 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
   // Photos sit under the lake's name. The written notes go in the Notes section, above the trip reports.
   const own=!!(assets&&db),pics=pictures(x?.photos),k=[],n=[];
-  if(pics.length)k.push(el('div',{className:'photos'},...pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
+  const old=$('journal').querySelector('.strip')?.scrollLeft||0;
+  if(pics.length)k.push(gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
     if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
   if(own){const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'msg',role:'status'}))}
-  $('journal').replaceChildren(...k);
+  $('journal').replaceChildren(...k);const strip=$('journal').querySelector('.strip');if(strip&&!force)strip.scrollLeft=old;
   const seen=day(x?.visited).replace(/^(\w{3})\w+/,'$1');$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
   if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
   if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
@@ -185,6 +186,14 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   $('mine').replaceChildren(...n);
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
+// One photo fills the width. Two or more sit side by side and scroll sideways, with arrows for a mouse.
+function gallery(figs){if(figs.length<2)return el('div',{className:'photos'},...figs);
+  const t=el('div',{className:'strip',tabIndex:0,role:'group','aria-label':`${figs.length} photos, scroll sideways for more`},...figs);
+  const arrow=(d,n,p)=>{const b=el('button',{type:'button',className:'arrow '+n.toLowerCase(),'aria-label':n+' photo',innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`});
+    b.onclick=()=>{const x=t.scrollLeft,at=figs.map(f=>f.offsetLeft-figs[0].offsetLeft),to=d>0?at.find(a=>a>x+8):at.filter(a=>a<x-8).pop();t.scrollTo({left:to??(d>0?t.scrollWidth:0),behavior:still.matches?'auto':'smooth'})};return b};
+  const back=arrow(-1,'Previous','M15 5l-7 7 7 7'),on=arrow(1,'Next','M9 5l7 7-7 7'),ends=()=>{back.hidden=t.scrollLeft<4;on.hidden=t.scrollLeft>t.scrollWidth-t.clientWidth-4};
+  t.addEventListener('scroll',ends,{passive:true});for(const f of figs){const i=f.querySelector('img'),fit=()=>{if(i.naturalWidth)f.style.setProperty('--r',i.naturalWidth/i.naturalHeight);ends()};i.complete&&fit();i.addEventListener('load',fit)}const w=new ResizeObserver(()=>t.isConnected?ends():w.disconnect());w.observe(t);
+  return el('div',{className:'gallery'},t,back,on)}
 // One form for the visit date, notes, trip report notes and photo captions.
 function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000}),q=el('textarea',{id:'reporttext',value:form.reports,maxLength:20000}),src0=original(form.id);
   d.oninput=()=>form.visited=d.value;t.oninput=()=>form.text=t.value;q.oninput=()=>form.reports=q.value;
