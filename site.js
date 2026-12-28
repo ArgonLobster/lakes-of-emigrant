@@ -83,7 +83,7 @@ map.addEventListener('pointerleave',()=>$('tip').hidden=true);
 const panel=$('panel');
 const fact=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`;
 const rank=(l,f)=>LAKES.filter(o=>o[f]>l[f]).length+1, ord=n=>n===1?'':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' ';
-const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,4);
+const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,3);
 const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], AZ=[...LAKES].sort((a,b)=>a.name.localeCompare(b.name));
 const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
 // A lake's own shoreline as a small picture beside its name.
