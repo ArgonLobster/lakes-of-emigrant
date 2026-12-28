@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg', still=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n in e&&n!=='list'?e[n]=a[n]:e.setAttribute(n,a[n]);e.append(...k);return e};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n in e?e[n]=a[n]:e.setAttribute(n,a[n]);e.append(...k);return e};
 const s=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);p&&p.append(e);return e};
 const num=n=>n.toLocaleString('en-US'), ac=n=>n>=10?num(Math.round(n)):String(n);
 const by=new Map(LAKES.map(l=>[l.id,l]));
@@ -31,7 +31,7 @@ const sketch=$('sketch'),spots=new Map(),SK=[80,80,1140,1280];sketch.setAttribut
 s('path',{d:GEO.outline},s('clipPath',{id:'inside'},sketch));s('path',{class:'creek',d:GEO.creeks,'clip-path':'url(#inside)'},sketch);s('path',{class:'line',d:GEO.outline},sketch);
 for(const[n,x,y,a]of GEO.creekNames)s('text',{x,y,'text-anchor':'middle',transform:`rotate(${a} ${x} ${y})`},sketch).textContent=n;
 for(const l of LAKES){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':l.name},sketch);s('circle',{cx:l.x,cy:l.y},a);spots.set(l.id,a)}
-/* the same outline split into areas, in the About section */
+/* the same outline split into areas, on the Notes page */
 const areaMap=$('areamap'),areaDots=new Map();areaMap.setAttribute('viewBox',SK.join(' '));
 {const g=s('g',{'clip-path':'url(#inside2)'},areaMap);s('path',{d:GEO.outline},s('clipPath',{id:'inside2'},g));s('path',{class:'creek',d:GEO.creeks},g);s('path',{class:'split',d:AREA_LINES},g);s('path',{class:'line',d:GEO.outline},areaMap);
 for(const l of LAKES)areaDots.set(l.id,s('circle',{cx:l.x,cy:l.y},areaMap));
@@ -42,11 +42,13 @@ function mark(l){here.replaceChildren();if(!l)return;const f=(l.x-SK[0])/SK[2],e
   s('text',{x:l.x,y:l.y,'text-anchor':mid?'middle':end?'end':'start'},here).textContent=l.name}
 const unit=()=>1/Math.min((sketch.clientWidth||1)/SK[2],(sketch.clientHeight||1)/SK[3]);
 const spot=e=>{const m=sketch.getScreenCTM();if(!m)return null;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;let i=null,d=22*unit();for(const l of LAKES){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;i=l.id}}return i};
+// The lake's name beside the mouse, on every map style.
+function showTip(i,e){const t=$('tip');t.hidden=!i||i===cur?.id;if(t.hidden)return;t.textContent=by.get(i).name;const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}
 let lit=null;const light=i=>{if(i===lit)return;spots.get(lit)?.classList.remove('hot');lit=i;const a=spots.get(i);if(a)a.classList.add('hot')};
 // Clicking the open lake again goes home. Not on a double click, and not while something is being edited.
 const openLake=(i,e)=>{if(i!==cur?.id)location.hash=i;else if(e.detail<2&&!form)location.hash='home'};
 sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)openLake(i,e)});
-sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i||i===cur?.id;if(!t.hidden){t.textContent=by.get(i).name;const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
+sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e);light(i);sketch.style.cursor=i?'pointer':'';showTip(i,e)});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
 // Map style: '' outline, '1' USGS, 'sat' satellite.
 const mode=m=>{box.classList.toggle('detail',!!m);box.classList.toggle('sat',m==='sat');theme();for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===m);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
@@ -84,18 +86,18 @@ let wheelAt=0,paging=false;
 map.addEventListener('wheel',e=>{const pinch=e.ctrlKey||e.metaKey,fresh=e.timeStamp-wheelAt>250;wheelAt=e.timeStamp;
   if(fresh||pinch)paging=!pinch&&e.deltaY>0&&v.k<=minK()*1.001;if(paging||!e.deltaY&&!pinch)return;e.preventDefault();cancelAnimationFrame(raf);
   const r=box.getBoundingClientRect(),d=e.deltaY*[1,33,400][e.deltaMode];v=zoom(Math.exp(-Math.max(-240,Math.min(240,d))*(pinch&&Math.abs(d)<50?.01:.0025)),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
-map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a||a.dataset.id===cur?.id;if(!t.hidden){t.textContent=by.get(a.dataset.id).name;const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
+map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a');showTip(a&&a.dataset.id,e)});
 map.addEventListener('pointerleave',()=>$('tip').hidden=true);
 
 /* ---------- panel ---------- */
 const panel=$('panel');
 const fact=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`;
-const rank=(l,f)=>LAKES.filter(o=>o[f]>l[f]).length+1, ord=n=>n===1?'':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' ';
+const rank=l=>LAKES.filter(o=>o.acres>l.acres).length+1, ord=n=>n===1?'':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' ';
 const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,3);
 const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], group=l=>l.name.split(' – ')[0], AZ=[...LAKES].sort((a,b)=>group(a).localeCompare(group(b)));
 // Lakes split into upper and lower stay together, placed by the biggest of them.
 const most=l=>Math.max(...LAKES.filter(o=>group(o)===group(l)).map(o=>o.acres)), BIG=[...AZ].sort((a,b)=>most(b)-most(a)||group(a).localeCompare(group(b)));
-const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
+const go=l=>`<a href="#${l.id}">${esc(l.name)}</a>`;
 // A lake's own shoreline as a small picture beside its name.
 const icon=l=>{const[x,y,w,h]=l.box,m=Math.max(w,h)*1.08;return`<svg class="icon" viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" aria-hidden="true"><path d="${l.d}"/></svg>`};
 function home(){const hi=best('elev',-1),lo=best('elev',1);
@@ -110,18 +112,19 @@ function latest(){const b=$('latest');if(!b)return;tripStats();if(storage==='on'
   b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with Field Notes'}),...d.map(([i,x])=>el('a',{href:'#'+i,className:todo(i)?'todo':''},el('strong',{className:'name',innerHTML:esc(by.get(i).name)+icon(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
 const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
+const short=d=>day(d).replace(/^(\w{3})\w+/,'$1');
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
 function lakePage(l){
   // Campfires are banned above 9,000 feet, and near Emigrant Lake.
   const fire=l.id==='emigrant-lake'?' (no campfires near the lake)':l.elev>9000?' (no campfires)':'';
   $('stage').className='lake';const tr=l.trail<.06?'':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
-  panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div></div>
+  panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
   <section id="notes"><h3>Notes</h3><div id="mine"></div><p id="noted" class="cap" hidden></p></section>
   <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
-  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts<2?'Length':/Lakes$/.test(l.name)?'Longest lake':'Longest basin',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',l.thmi==null?l.th:`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
+  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts<2?'Length':'Longest basin',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l)===1?'Largest':ord(rank(l))+'largest')}${fact('Closest trailhead',l.thmi==null?l.th:`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
   <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
@@ -146,7 +149,7 @@ function drawTopo(l,svg,ruler,P){const T=terrain(),[bx,by0,bw,bh]=l.box,side=Mat
   const st=T.streams.filter(see),down=outlet(l,T.streams);s('path',{class:'stream',d:join(st.filter(t=>!down.has(t)))},g);s('path',{class:'stream out',d:join(st.filter(t=>down.has(t)))},g);
   s('path',{class:'pond',d:join(T.waters.filter(see))},g);const trails=T.trails.filter(see);s('path',{class:'path',d:join(trails)},g);
   const near=LAKES.filter(o=>o!==l&&see({b:[o.box[0],o.box[1],o.box[0]+o.box[2],o.box[1]+o.box[3]]}));
-  const links=new Map(near.map(o=>{const a=s('a',{href:'#'+o.id,tabindex:-1},g);s('path',{class:'pond',d:o.d},a);return[o,a]}));s('path',{class:'mine',d:l.d},g);
+  for(const o of near)s('path',{class:'pond',d:o.d},s('a',{href:'#'+o.id,tabindex:-1},g));s('path',{class:'mine',d:l.d},g);
   // Names first, then summits, then heights along the contour lines, each only where it has room.
   const fs=P<420?12:14,used=[],px=o=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const m of o.d.matchAll(/([\d.]+) ([\d.]+)/g)){const x=X(+m[1]),y=Y(+m[2]);if(x<0||y<0||x>P||y>P)continue;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]},hit=(r,a)=>a.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]),inside=r=>r[0]>4&&r[1]>4&&r[2]<P-4&&r[3]<P-4;
   const shapes=[l,...near].map(px);
@@ -178,11 +181,10 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   // Photos sit under the lake's name. The owner's own notes go in the Notes section; the public description sits under them.
   const own=!!(assets&&db),pics=pictures(x?.photos),k=[],n=[];
   const old=$('journal').querySelector('.strip')?.scrollLeft||0;
-  if(pics.length)k.push(gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
-    if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
-  if(own){const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'msg',role:'status'}))}
+  if(pics.length)k.push(figures(pics,cur.name,own,cur.id,lakeDone));
+  if(own){const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,lakeDone);k.push(el('div',{className:'row'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'msg',role:'status'}))}
   $('journal').replaceChildren(...k);const strip=$('journal').querySelector('.strip');if(strip&&!force)strip.scrollLeft=old;
-  const seen=day(x?.visited).replace(/^(\w{3})\w+/,'$1');$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
+  const seen=short(x?.visited);$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
   if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
   if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
   $('mine').replaceChildren(...n);const stamp=(id,on,d)=>{$(id).hidden=!on;$(id).textContent=on?'Last modified '+when(d):''},said=storage!=='wait'&&!!reportText(cur.id);
@@ -190,6 +192,9 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   $('notes').hidden=!n.length;stamp('noted',x?.text&&x.noted,x?.noted);$('about-lake').hidden=!said;stamp('described',said,x?.described||NOTES_DATE);
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
+// A lake's or itinerary line's photos, with captions. The owner also gets the buttons under each one.
+const figures=(pics,name,own,id,done)=>gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+name,loading:'lazy'}));
+  if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,id,done));return f}));
 // Panoramas (twice as wide as tall, or more) each fill the width, on top. Of the rest, one photo fills the width and
 // two or more go in a sideways gallery. A photo's shape is only known once it loads, and is then remembered.
 const shapes=new Map();
@@ -228,23 +233,23 @@ async function shrink(f){let b;try{b=await createImageBitmap(f,{imageOrientation
 // done(id,text,redraw) reports back to the lake page.
 const src=p=>hosted?`photos/${p.id}.jpg`:'/_blob/'+p.id, pictures=a=>(a||[]).filter(p=>/^[\w-]+$/.test(p.id)&&(assets&&db||!p.hidden));
 const lakeDone=(id,m,redraw)=>{if(cur?.id!==id)return;if(redraw)journal(true);say(m)};
-function controls(p,id,field,done){const r=el('button',{type:'button',className:'remove',textContent:'Remove photo'}),c=el('input',{type:'checkbox',id:'vis-'+p.id,checked:!p.hidden});
-  r.onclick=()=>removePhoto(r,p.id,id,field,done);c.onchange=()=>showPhoto(c,p.id,id,field,done);return el('div',{className:'row'},el('label',{className:'vis'},c,'Visible'),r)}
+function controls(p,id,done){const r=el('button',{type:'button',className:'remove',textContent:'Remove photo'}),c=el('input',{type:'checkbox',id:'vis-'+p.id,checked:!p.hidden});
+  r.onclick=()=>removePhoto(r,p.id,id,done);c.onchange=()=>showPhoto(c,p.id,id,done);return el('div',{className:'row'},el('label',{className:'vis'},c,'Visible'),r)}
 // Photos belong to a lake, or to one line of a trip's itinerary when the id reads "trip:<trip>:<line>".
-function setPhotos(id,field,f){const[k,tid,gid]=id.split(':');if(k!=='trip')return save(id,x=>({[field]:f(x[field]||[])}));
+function setPhotos(id,f){const[k,tid,gid]=id.split(':');if(k!=='trip')return save(id,x=>({photos:f(x.photos||[])}));
   return save('trips',x=>{let hit=false;const all=(x.trips||[]).map(t=>t.id!==tid?t:{...t,legs:(t.legs||[]).map(g=>g.id!==gid?g:(hit=true,{...g,photos:f(g.photos||[])}))});if(!hit)throw Error('that itinerary line was removed');return{trips:all}})}
-async function addPhotos(fs,id,field,done){if(!fs.length)return;if(busy)return done(id,'Another photo is still being added. Try again in a moment.');busy=true;let n=0;const bad=[];
-  for(const f of fs){done(id,`Adding photo ${n+bad.length+1} of ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await setPhotos(id,field,l=>[...l,{id:a.id,caption:''}]);n++}catch(e){bad.push(e?.message||'upload failed')}}
+async function addPhotos(fs,id,done){if(!fs.length)return;if(busy)return done(id,'Another photo is still being added. Try again in a moment.');busy=true;let n=0;const bad=[];
+  for(const f of fs){done(id,`Adding photo ${n+bad.length+1} of ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await setPhotos(id,l=>[...l,{id:a.id,caption:''}]);n++}catch(e){bad.push(e?.message||'upload failed')}}
   busy=false;done(id,(n?`${n} photo${n>1?'s':''} added. `:'')+(bad.length?`Not added: ${bad.join('; ')}.`:''),true)}
 // Hidden photos stay on the owner's page, dimmed. This keeps them off the page for visitors; it does not make the file private.
-async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true;try{await setPhotos(id,field,a=>a.map(p=>p.id===pid?{...p,hidden:!on}:p));done(id,on?'Photo is visible to visitors.':'Photo is hidden from visitors.',true);$('vis-'+pid)?.focus()}
+async function showPhoto(c,pid,id,done){const on=c.checked;c.disabled=true;try{await setPhotos(id,a=>a.map(p=>p.id===pid?{...p,hidden:!on}:p));done(id,on?'Photo is visible to visitors.':'Photo is hidden from visitors.',true);$('vis-'+pid)?.focus()}
   catch(e){c.disabled=false;c.checked=!on;done(id,'Not changed: '+(e?.message||'no connection'))}}
-async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
-  b.disabled=true;try{await setPhotos(id,field,a=>a.filter(p=>p.id!==pid));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
+async function removePhoto(b,pid,id,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
+  b.disabled=true;try{await setPhotos(id,a=>a.filter(p=>p.id!==pid));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
 const when=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 // The date on the Notes page is set by hand in index.html with each update, and shown in the reader's own time zone.
 $('updated').textContent=when($('updated').dateTime);
-function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();tripPage()}
+function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();tripPage()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
@@ -256,7 +261,7 @@ function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.cla
 /* ---------- directory ---------- */
 $('reg').innerHTML='<option value="">All areas</option>'+Object.entries(REGIONS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 // The visit date of a photographed lake, or "Photographed" when no date is saved.
-const got=id=>`<span class="got">${day(docs.get(id).visited).replace(/^(\w{3})\w+/,'$1')||'Photographed'}</span>`;
+const got=id=>`<span class="got">${short(docs.get(id).visited)||'Photographed'}</span>`;
 function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$('state').value;
   const a=BIG.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id)));
   $('count').textContent=a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try part of the name, or all areas.';
@@ -273,7 +278,6 @@ function trips(){const saved=(docs.get('trips')?.trips||[]).filter(t=>isDay(t.st
   const seen=LAKES.map(l=>[docs.get(l.id)?.visited,l]).filter(([d])=>isDay(d)).sort((a,b)=>a[0].localeCompare(b[0])),out=[...saved];let open=null;
   for(const[d]of seen){if(saved.some(t=>d>=t.start&&d<=t.end))continue;if(open&&d<=nextDay(open.end))open.end=d;else out.push(open={id:'visit-'+d,start:d,end:d})}
   for(const t of out)t.lakes=seen.filter(([d])=>d>=t.start&&d<=t.end).map(([,l])=>l);return out.sort((a,b)=>b.start.localeCompare(a.start))}
-const short=d=>day(d).replace(/^(\w{3})\w+/,'$1');
 function span2(a,b){if(a===b)return short(a);const[x,y]=[short(a),short(b)];return a.slice(0,7)===b.slice(0,7)?x.replace(/,.*/,'')+'–'+ +b.slice(8)+', '+b.slice(0,4):(a.slice(0,4)===b.slice(0,4)?x.replace(/,.*/,''):x)+' – '+y}
 const sum=(t,k)=>(t.legs||[]).reduce((n,g)=>n+(+g[k]>0?+g[k]:0),0), miles=t=>sum(t,'miles'), mi=n=>num(Math.round(n*10)/10), feet=n=>num(Math.round(n))+' ft';
 const climb=(a,k)=>{const n=a.reduce((n,t)=>n+sum(t,k),0);return n?feet(n)+(a.every(t=>sum(t,k))?'':'+'):assets&&db?'–':''};
@@ -301,8 +305,8 @@ function itinerary(t,own){if(!t.legs?.length)return null;const c=(label,...k)=>e
     el('tfoot',{},el('tr',{},el('th',{scope:'row',colSpan:4,textContent:'Total'}),c('Miles',total('miles',mi)),c('Ascent',total('up',feet)),c('Descent',total('down',feet)))))}
 // Each line's photos sit right under it. The owner also gets the button to add some.
 function legPhotos(t,g,own){const pics=pictures(g.photos),key='trip:'+t.id+':'+g.id,name=g.dest||(isDay(g.day)?short(g.day):'the trip'),k=[];
-  if(pics.length)k.push(gallery(pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+name,loading:'lazy'}));if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,key,'photos',tripDone));return f})));
-  if(own&&g.id){const f=el('input',{type:'file',accept:'image/*',multiple:true,'aria-label':'Add photos for '+name});f.onchange=()=>addPhotos([...f.files],key,'photos',tripDone);k.push(el('div',{className:'row add'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'said-'+key,className:'cap',role:'status',textContent:tripSaid.id===key?tripSaid.m:''}))}
+  if(pics.length)k.push(figures(pics,name,own,key,tripDone));
+  if(own&&g.id){const f=el('input',{type:'file',accept:'image/*',multiple:true,'aria-label':'Add photos for '+name});f.onchange=()=>addPhotos([...f.files],key,tripDone);k.push(el('div',{className:'row add'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'said-'+key,className:'cap',role:'status',textContent:tripSaid.id===key?tripSaid.m:''}))}
   return k.length?[el('tr',{className:'pics'},el('td',{colSpan:7},...k))]:[]}
 let legNo=0;
 function legForm(g,w,changed){const n=++legNo,f=(k,label,type,o={})=>{const i=el('input',{id:`leg${n}-${k}`,type,value:g[k]??'',...o});i.oninput=()=>{g[k]=i.value;changed()};return el('label',{className:'f-'+k},label,i)},N={min:'0',step:'any',inputMode:'decimal'};
@@ -315,7 +319,7 @@ function tripForm(){const w=trip,f=(id,type,k,label,o={})=>{const i=el('input',{
       gone=(old?.legs||[]).filter(g=>!kept.has(g.id)).flatMap(g=>g.photos||[]);return{trips:all}});
     // Photos go with the line or trip they were on, but only once that is saved.
     for(const p of gone)assets.delete(p.id).catch(()=>{});
-    if(trip===w)done(m);return true}catch(e){ok.disabled=rm.disabled=false;say('Not saved: '+(e?.message||'no connection')+'. Try again.','tripmsg')}};
+    if(trip===w)done(m)}catch(e){ok.disabled=rm.disabled=false;say('Not saved: '+(e?.message||'no connection')+'. Try again.','tripmsg')}};
   no.onclick=()=>done('');rm.onclick=()=>{if(rm.dataset.sure!=='1'){rm.dataset.sure='1';rm.textContent='Remove for good?';return}write(a=>a,'Trip removed.')};
   const list=el('div',{className:'leglist'}),total=el('p',{id:'legtotal'}),changed=()=>{total.textContent=`Total: ${mi(miles(w))} miles, ${feet(sum(w,'up'))} ascent, ${feet(sum(w,'down'))} descent`;for(const b of list.children)b.firstChild.textContent='Day '+(dayNo(w.start,b.leg.day)||'–')};
   const more=el('button',{type:'button',id:'addleg',textContent:'Add leg'});list.append(...w.legs.map(g=>legForm(g,w,changed)));changed();
