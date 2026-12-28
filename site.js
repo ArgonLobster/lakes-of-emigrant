@@ -69,13 +69,13 @@ const CELL=100,squares=new Map(),lineFiles=new Map();let settle=0,taken=[];
 const covers=(x,y,w,h,c=CELL)=>{const a=[];for(let j=Math.max(0,Math.floor(y/c));j*c<Math.min(GEO.h,y+h);j++)for(let i=Math.max(0,Math.floor(x/c));i*c<Math.min(GEO.w,x+w);i++)a.push(i+'-'+j);return a};
 // Sharp pictures for the part in view. The satellite map has aerial photos in the same squares, photo/<column>-<row>.webp,
 // and twice as sharp in half-size squares around the named lakes, photo/close/<column>-<row>.webp.
-const wide=s('g',{},sharp),fine=s('g',{},sharp),pics=new Map(),lakeside=new Set(LAKES.flatMap(l=>covers(l.box[0]-6,l.box[1]-6,l.box[2]+12,l.box[3]+12,CELL/2)));
-function sharpen(x,y,w,h,dense){const m=box.classList.contains('sat')?'sat':box.classList.contains('detail')?'topo':'',want=new Map(),add=(dir,c,g)=>want.set(`${dir}/${c}.webp`,[c,g]);
+const wide=s('g',{},sharp),fine=s('g',{},sharp),pics=new Map(),lakeside=new Set(LAKES.flatMap(l=>covers(l.box[0]-6,l.box[1]-6,l.box[2]+12,l.box[3]+12)));
+function sharpen(x,y,w,h,dense){const m=box.classList.contains('sat')?'sat':box.classList.contains('detail')?'topo':'',want=new Map(),add=(dir,c,g,n=CELL)=>want.set(`${dir}/${c}.webp`,[c,g,n]);
   if(m==='topo'&&dense>2.2)for(const c of covers(x,y,w,h))add('relief',c,wide);
-  if(m==='sat'&&dense>4)for(const c of covers(x,y,w,h))add('photo',c,wide);
-  if(m==='sat'&&dense>10.5)for(const c of covers(x,y,w,h,CELL/2))if(lakeside.has(c))add('photo/close',c,fine);
-  for(const[u,p]of pics)if(!want.has(u)&&(p.m!==m||pics.size>60)){p.e.remove();pics.delete(u)}
-  for(const[u,[c,g]]of want)if(!pics.has(u)){const[i,j]=c.split('-').map(Number),n=g===fine?CELL/2:CELL,e=s('image',{href:u,x:i*n,y:j*n,width:Math.min(n,GEO.w-i*n),height:Math.min(n,GEO.h-j*n),preserveAspectRatio:'none'},g);pics.set(u,{e,m});e.onerror=()=>{e.remove();if(pics.get(u)?.e===e)pics.delete(u)}}}
+  if(m==='sat'&&dense>4)for(const c of covers(x,y,w,h,CELL*2))add('photo',c,wide,CELL*2);
+  if(m==='sat'&&dense>10.5)for(const c of covers(x,y,w,h))if(lakeside.has(c))add('photo/close',c,fine);
+  for(const[u,p]of pics)if(!want.has(u)&&(p.m!==m||pics.size>(m==='sat'?16:60))){p.e.remove();pics.delete(u)}
+  for(const[u,[c,g,n]]of want)if(!pics.has(u)){const[i,j]=c.split('-').map(Number),e=s('image',{href:u,x:i*n,y:j*n,width:Math.min(n,GEO.w-i*n),height:Math.min(n,GEO.h-j*n),preserveAspectRatio:'none'},g);pics.set(u,{e,m});e.onerror=()=>{e.remove();if(pics.get(u)?.e===e)pics.delete(u)}}}
 const getLines=c=>{if(!lineFiles.has(c))lineFiles.set(c,new Promise((y,n)=>{const e=el('script',{src:`lines/${c}.js`});e.onload=()=>{const[big,small]=LINES[c];delete LINES[c];y({small,big:Object.values(big).join(''),index:Object.entries(big).map(([z,d])=>[z,uncoil(d)])})};e.onerror=()=>{lineFiles.delete(c);e.remove();n()};document.head.append(e)}));return lineFiles.get(c)};
 // Line files hold steps from point to point, in 1/25ths of a map unit. This turns them back into points.
 const uncoil=d=>d.split('M').filter(Boolean).map(t=>{const n=t.match(/-?\d+/g),p=[];let x=0,y=0;for(let i=0;i<n.length;i+=2)p.push([(x+=+n[i])/25,(y+=+n[i+1])/25]);return p});

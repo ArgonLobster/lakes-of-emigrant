@@ -25,4 +25,4 @@ With each update, set the `datetime` on `#updated` in `index.html`. It is the "S
 
 To preview it, run `python3 -m http.server` here and open http://localhost:8000.
 
-`satellite.jpg` (whole map), `photo/` (sharp squares, loaded when zoomed in) and `photo/close/` (half-size squares, twice as sharp, around the named lakes) are USDA NAIP aerial photos from August 7-13, 2022, from the USGS National Map. Their broad colors come from a Sentinel-2 image from August 3, 2025 (contains modified Copernicus Sentinel data 2025).
+`satellite.jpg` (whole map), `photo/` (sharp squares, loaded when zoomed in) and `photo/close/` (smaller squares, twice as sharp, around the named lakes) are USDA NAIP aerial photos from August 7-13, 2022, from the USGS National Map. Their broad colors come from a Sentinel-2 image from August 3, 2025 (contains modified Copernicus Sentinel data 2025).
