@@ -75,7 +75,7 @@ function detail(){const w=W/v.k,h=H/v.k,x0=v.x-w/2,y0=v.y-h/2,topo=box.classList
   for(const[c,q]of squares)if(!near.has(c)&&(squares.size>80||!topo)){q.pic?.remove();q.g.remove();squares.delete(c)}
   for(const c of near){const[i,j]=c.split('-').map(Number);let q=squares.get(c);if(!q){q={g:s('g',{transform:'scale(.04)'},rise)};squares.set(c,q);getLines(c).then(l=>{if(squares.get(c)!==q)return;q.lines=l;s('path',{class:'small',d:l.small},q.g);s('path',{class:'big',d:l.big},q.g);clearTimeout(settle);settle=setTimeout(detail,60)}).catch(()=>{if(squares.get(c)===q)squares.delete(c);q.pic?.remove();q.g.remove()})}
     if(!q.pic&&dense>2.2)q.pic=s('image',{href:`relief/${c}.webp`,x:i*CELL,y:j*CELL,width:Math.min(CELL,GEO.w-i*CELL),height:Math.min(CELL,GEO.h-j*CELL),preserveAspectRatio:'none'},sharp)}
-  tall.replaceChildren();if(v.k<2.2)return;const X=x=>(x-x0)*v.k,Y=y=>(y-y0)*v.k,fs=12,lines=[...near].flatMap(c=>squares.get(c)?.lines?.index||[]);
+  tall.replaceChildren();if(v.k<1.5)return;const X=x=>(x-x0)*v.k,Y=y=>(y-y0)*v.k,fs=12,lines=[...near].flatMap(c=>squares.get(c)?.lines?.index||[]);
   for(const o of heights(lines,X,Y,W,H,fs,r=>hit(r,taken),14))s('text',{transform:`translate(${x0+o.x/v.k} ${y0+o.y/v.k})rotate(${o.r})scale(${1/v.k})`,y:fs*.35,'font-size':fs,'text-anchor':'middle'},tall).textContent=num(+o.z)}
 const hit=(r,a)=>a.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);
 // Finds the straightest, most level places along the contour lines to write their heights, spread out and clear of names.
