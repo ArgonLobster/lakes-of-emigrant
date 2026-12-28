@@ -79,7 +79,11 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{ptr.delete(e.
 map.addEventListener('dragstart',e=>e.preventDefault());
 map.addEventListener('click',e=>{if(moved>=6)return e.preventDefault();const a=e.target.closest('a');if(!a)return;e.preventDefault();openLake(e.target.classList.contains('w')?a.dataset.id:nearest(e)||a.dataset.id,e)});
 function nearest(e){const r=box.getBoundingClientRect(),x=v.x+(e.clientX-r.left-W/2)/v.k,y=v.y+(e.clientY-r.top-H/2)/v.k;let m=9e9,i;for(const l of LAKES){const[a,b,w,h]=l.box,d=Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))+l.acres*1e-5;if(d<m){m=d;i=l.id}}return i}
-map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=box.getBoundingClientRect();v=zoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
+// The wheel zooms. Fully zoomed out, scrolling down moves the page instead; one continuous scroll keeps doing whichever it started with.
+let wheelAt=0,paging=false;
+map.addEventListener('wheel',e=>{const pinch=e.ctrlKey||e.metaKey,fresh=e.timeStamp-wheelAt>250;wheelAt=e.timeStamp;
+  if(fresh||pinch)paging=!pinch&&e.deltaY>0&&v.k<=minK()*1.001;if(paging||!e.deltaY&&!pinch)return;e.preventDefault();cancelAnimationFrame(raf);
+  const r=box.getBoundingClientRect(),d=e.deltaY*[1,33,400][e.deltaMode];v=zoom(Math.exp(-Math.max(-240,Math.min(240,d))*(pinch&&Math.abs(d)<50?.01:.0025)),e.clientX-r.left,e.clientY-r.top);draw()},{passive:false});
 map.addEventListener('pointermove',e=>{const a=e.pointerType==='mouse'&&!ptr.size&&e.target.closest('a'),t=$('tip');t.hidden=!a||a.dataset.id===cur?.id;if(!t.hidden){t.textContent=by.get(a.dataset.id).name;const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 map.addEventListener('pointerleave',()=>$('tip').hidden=true);
 
