@@ -113,12 +113,12 @@ function lakePage(l){const bits=[];
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
   <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}</dl></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
+  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div></section>
+  <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
   <h3>Lake Details</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts">${fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('USGS map',esc(l.quad))}</dl>
-  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div></section>
-  <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
   topo(l);journal(true)}
 
