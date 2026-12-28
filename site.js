@@ -72,7 +72,7 @@ function home(){const hi=best('elev',-1),lo=best('elev',1);
   <div id="latest" hidden></div><div><h3>Lakes by area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}">${n}<span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
   for(const a of panel.querySelectorAll('[data-r],[data-s]'))a.onclick=e=>{e.preventDefault();$('reg').value=a.dataset.r||'';$('q').value='';$('state').value=a.dataset.s||'';grid();$('lakes').scrollIntoView()};latest()}
 function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n}const d=[...docs].filter(([i,x])=>by.has(i)&&full(x)).sort((a,b)=>String(b[1].visited||'').localeCompare(String(a[1].visited||''))).slice(0,6);
-  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i,textContent:title(by.get(i))+(x.visited?', '+day(x.visited):'')})))}
+  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i},el('strong',{textContent:title(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
 const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];
@@ -87,6 +87,7 @@ function lakePage(l){const n=named.has(l.id),bits=[];
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   <section id="reports" aria-label="From trip reports"></section>
   ${dam?`<section id="dam" aria-label="The dam"><h3>The dam</h3><p>${dam}</p><div id="damphotos"></div></section>`:''}
+  <h3>Lake details</h3>
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts minor">${n?fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`):''}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${n?fact('USGS map',esc(l.quad)):''}</dl>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
