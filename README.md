@@ -5,7 +5,10 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 
 - `index.html`, `site.css`, `site.js`: the site
 - `geo.js`: map shapes, creeks and lake measurements, generated from U.S. Geological Survey data
-- `contours.js`: contour lines, summits and creeks for the map on each lake page, from USGS elevation (3DEP) and hydrography (NHD) data
+- `contours.js`: summits and creeks for the map on each lake page, from USGS elevation (3DEP) and hydrography (NHD) data
+- `relief.jpg`: shaded relief of the whole map; `relief/`: the same in sharp squares, loaded when zoomed in
+- `lines/`: contour lines in the same squares, every 40 feet with a heavier one every 200
+  (relief and lines are drawn from 1-meter USGS 3DEP lidar: CA_SierraNevada_B22, and CA_YosemiteNP_2019_D19 where that has gaps; each square covers 100 map units and is named column-row)
 - `notes.js`: public descriptions, area names and area lines, edited by hand
 - `field-notes.json`: visit dates, notes and photo captions, by lake
   (an optional `reports` text replaces that lake's public description from `notes.js`)

@@ -10,14 +10,13 @@ let hosted=false,cur=null, docs=new Map(), db=null, assets=null, storage='wait';
 /* ---------- map ---------- */
 const map=$('map'), box=$('mapbox'); let W=1,H=1,v={x:GEO.w/2,y:GEO.h/2,k:.5}, raf=0;
 const relief=s('image',{width:GEO.w,height:GEO.h,preserveAspectRatio:'none'},map);
-const theme=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;relief.setAttribute('href',box.classList.contains('sat')?'satellite.jpg':d?'relief-dark.jpg':'relief-light.jpg')};
-theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
-const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// Sharp detail for the part in view goes in these two groups. `dim` darkens the relief in dark mode.
+const sharp=s('g',{},map);s('rect',{class:'dim',width:GEO.w,height:GEO.h},map);const rise=s('g',{class:'rise'},map);
 s('path',{class:'veil','fill-rule':'evenodd',d:`M0 0H${GEO.w}V${GEO.h}H0Z${GEO.boundary}`},map);
 s('path',{class:'stream',d:GEO.streams},map);s('path',{class:'out',d:GEO.waters},map);s('path',{class:'trail',d:GEO.trails+TRAIL_FILL},map);s('path',{class:'edge',d:GEO.boundary},map);
 const link=new Map();
 for(const l of LAKES){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':l.name},map);s('path',{class:'hit',d:l.d},a);s('path',{class:'w',d:l.d},a);a.dataset.id=l.id;link.set(l.id,a)}
-const top=s('g',{class:'shape'},map);
+const tall=s('g',{class:'shape tall'},map),top=s('g',{class:'shape'},map);
 const marks=[],labels=[];
 for(const [n,x,y] of GEO.heads){marks.push([s('path',{class:'head',d:'M0-7L7 6H-7Z'},top),x,y]);labels.push({n:n+' trailhead',x,y,p:900,min:0,dy:-12})}
 const low=l=>l.d.split(/[MLZ]+/).filter(Boolean).map(p=>p.split(' ').map(Number)).reduce((a,b)=>b[1]>a[1]?b:a);
@@ -51,7 +50,7 @@ sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)open
 sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e);light(i);sketch.style.cursor=i?'pointer':'';showTip(i,e)});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
 // Map style: '' outline, '1' USGS, 'sat' satellite.
-const mode=m=>{box.classList.toggle('detail',!!m);box.classList.toggle('sat',m==='sat');theme();for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===m);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
+const mode=m=>{box.classList.toggle('detail',!!m);box.classList.toggle('sat',m==='sat');if(m)relief.setAttribute('href',m==='sat'?'satellite.jpg':'relief.jpg');for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===m);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
 for(const b of $('mode').children)b.onclick=()=>{const m=b.dataset.v;mode(m);$('tip').hidden=true;fly(cur?around(cur):whole());try{localStorage.setItem('usgs',m)}catch{}};
 try{mode(localStorage.getItem('usgs')||'')}catch{}
 const minK=()=>Math.max(W/GEO.w,H/GEO.h), maxK=14;
@@ -62,7 +61,33 @@ function draw(){clamp(v);const w=W/v.k,h=H/v.k,x0=v.x-w/2,y0=v.y-h/2;map.setAttr
     const r=[X-hw,Y-fs,X+hw,Y+4],ok=(on||v.k>=l.min)&&r[0]>2&&r[2]<W-2&&r[1]>0&&r[3]<H&&(on||!used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]));
     l.e.style.display=ok?'':'none';if(ok){used.push(r);l.e.setAttribute('x',l.x);l.e.setAttribute('y',l.y+l.dy/v.k);l.e.setAttribute('font-size',fs/v.k);l.e.setAttribute('stroke-width',3.5/v.k)}}
   for(const [e,x,y] of marks)e.setAttribute('transform',`translate(${x} ${y})scale(${1/v.k})`);
-  for(const c of dots.children){c.setAttribute('r',6/v.k);c.setAttribute('stroke-width',2/v.k)}}
+  for(const c of dots.children){c.setAttribute('r',6/v.k);c.setAttribute('stroke-width',2/v.k)}
+  taken=used;clearTimeout(settle);settle=setTimeout(detail,140)}
+// Close up, the topo map swaps in sharp relief and contour lines for the part in view. They come in squares of 100 map
+// units: relief/<column>-<row>.webp, and lines/<column>-<row>.js with a contour every 40 feet and a heavier one every 200.
+const CELL=100,squares=new Map(),lineFiles=new Map();let settle=0,taken=[];
+const covers=(x,y,w,h)=>{const a=[];for(let j=Math.max(0,Math.floor(y/CELL));j*CELL<Math.min(GEO.h,y+h);j++)for(let i=Math.max(0,Math.floor(x/CELL));i*CELL<Math.min(GEO.w,x+w);i++)a.push(i+'-'+j);return a};
+const getLines=c=>{if(!lineFiles.has(c))lineFiles.set(c,new Promise((y,n)=>{const e=el('script',{src:`lines/${c}.js`});e.onload=()=>{const[big,small]=LINES[c];delete LINES[c];y({small,big:Object.values(big).join(''),index:Object.entries(big).map(([z,d])=>[z,uncoil(d)])})};e.onerror=()=>{lineFiles.delete(c);e.remove();n()};document.head.append(e)}));return lineFiles.get(c)};
+// Line files hold steps from point to point, in 1/25ths of a map unit. This turns them back into points.
+const uncoil=d=>d.split('M').filter(Boolean).map(t=>{const n=t.match(/-?\d+/g),p=[];let x=0,y=0;for(let i=0;i<n.length;i+=2)p.push([(x+=+n[i])/25,(y+=+n[i+1])/25]);return p});
+function detail(){const w=W/v.k,h=H/v.k,x0=v.x-w/2,y0=v.y-h/2,topo=box.classList.contains('detail')&&!box.classList.contains('sat'),dense=v.k*Math.min(devicePixelRatio||1,2),near=new Set(topo&&v.k>=1.5?covers(x0,y0,w,h):[]);
+  rise.classList.toggle('close',v.k>=3.2);
+  for(const[c,q]of squares)if(!near.has(c)&&(squares.size>80||!topo)){q.pic?.remove();q.g.remove();squares.delete(c)}
+  for(const c of near){const[i,j]=c.split('-').map(Number);let q=squares.get(c);if(!q){q={g:s('g',{transform:'scale(.04)'},rise)};squares.set(c,q);getLines(c).then(l=>{if(squares.get(c)!==q)return;q.lines=l;s('path',{class:'small',d:l.small},q.g);s('path',{class:'big',d:l.big},q.g);clearTimeout(settle);settle=setTimeout(detail,60)}).catch(()=>{if(squares.get(c)===q)squares.delete(c);q.pic?.remove();q.g.remove()})}
+    if(!q.pic&&dense>2.2)q.pic=s('image',{href:`relief/${c}.webp`,x:i*CELL,y:j*CELL,width:Math.min(CELL,GEO.w-i*CELL),height:Math.min(CELL,GEO.h-j*CELL),preserveAspectRatio:'none'},sharp)}
+  tall.replaceChildren();if(v.k<2.2)return;const X=x=>(x-x0)*v.k,Y=y=>(y-y0)*v.k,fs=12,lines=[...near].flatMap(c=>squares.get(c)?.lines?.index||[]);
+  for(const o of heights(lines,X,Y,W,H,fs,r=>hit(r,taken),14))s('text',{transform:`translate(${x0+o.x/v.k} ${y0+o.y/v.k})rotate(${o.r})scale(${1/v.k})`,y:fs*.35,'font-size':fs,'text-anchor':'middle'},tall).textContent=num(+o.z)}
+const hit=(r,a)=>a.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);
+// Finds the straightest, most level places along the contour lines to write their heights, spread out and clear of names.
+function heights(lines,X,Y,w,h,fs,blocked,most){const half=fs*1.6,spots=[],put=[],count={},far=Math.min(w,h);
+  for(const[z,a]of lines)for(const line of a){const q=line.map(p=>[X(p[0]),Y(p[1])]);if(!q.some(p=>p[0]>0&&p[0]<w&&p[1]>0&&p[1]<h))continue;let d=0;const at=[0];for(let i=1;i<q.length;i++)at.push(d+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));
+    let g=1;const on=m=>{let i=g;while(i>1&&at[i-1]>m)i--;while(i<q.length-1&&at[i]<m)i++;g=i;const f=(m-at[i-1])/(at[i]-at[i-1]||1);return[q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f]};
+    for(let m=half+6;m<d-half-6;m+=14){const c=on(m);if(c[0]<0||c[1]<0||c[0]>w||c[1]>h)continue;const u=on(m-half),v=on(m+half),x=(u[0]+v[0])/2,y=(u[1]+v[1])/2,bend=Math.hypot(c[0]-x,c[1]-y)+(2*half-Math.hypot(v[0]-u[0],v[1]-u[1]));
+      if(bend<5&&x>half+4&&y>half+4&&x<w-half-4&&y<h-half-4){let r=Math.atan2(v[1]-u[1],v[0]-u[0])*180/Math.PI;if(r>90)r-=180;if(r<-90)r+=180;spots.push({z,x,y,r,score:bend+Math.abs(r)/12})}}}
+  spots.sort((a,b)=>a.score-b.score);
+  for(const o of spots){if(put.length>=most)break;const a=Math.abs(Math.cos(o.r*Math.PI/180))*half+fs*.5,b=Math.abs(Math.sin(o.r*Math.PI/180))*half+fs*.5;
+    if(count[o.z]>=2||put.some(u=>Math.hypot(u.x-o.x,u.y-o.y)<(u.z===o.z?far*.45:far*.17))||blocked([o.x-a,o.y-b,o.x+a,o.y+b]))continue;put.push(o);count[o.z]=(count[o.z]||0)+1}
+  return put}
 function fly(to){cancelAnimationFrame(raf);to=clamp({...to});if(still.matches||document.hidden){v=to;return draw()}
   const a={...v},t0=performance.now(),D=700;const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D)),e=p*p*(3-2*p);v={k:a.k*(to.k/a.k)**e,x:a.x+(to.x-a.x)*e,y:a.y+(to.y-a.y)*e};draw();if(p<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 const whole=()=>({x:GEO.w/2,y:GEO.h/2,k:0});
@@ -125,7 +150,7 @@ function lakePage(l){
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts<2?'Length':'Longest basin',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l)===1?'Largest':ord(rank(l))+'largest')}${fact('Closest trailhead',l.thmi==null?l.th:`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
-  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
+  <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 40 feet, heavier every 200. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */
@@ -134,24 +159,26 @@ let contours=null,topoWatch=null;
 const getContours=()=>contours??=new Promise((y,n)=>{const e=el('script',{src:'contours.js'});e.onload=y;e.onerror=()=>{contours=null;e.remove();n()};document.head.append(e)});
 // A path cut into its separate lines, each with its bounding box, so a small map only draws what it shows.
 const cut=d=>d.split('M').filter(Boolean).map(t=>{const p=t.replace(/Z/g,'').split('L').map(q=>q.trim().split(/[ ,]+/).map(Number)),x=p.map(q=>q[0]),y=p.map(q=>q[1]);return{d:'M'+t,p,b:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}});
-let land=null;const terrain=()=>land??={lines:Object.entries(CONTOURS).map(([z,d])=>[z,cut(d)]),streams:cut(CREEKS),trails:cut(GEO.trails+TRAIL_FILL),waters:cut(GEO.waters)};
+let land=null;const terrain=()=>land??={streams:cut(CREEKS),trails:cut(GEO.trails+TRAIL_FILL),waters:cut(GEO.waters)};
 const within=(q,rings)=>{let c=false;for(const{p}of rings)for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>q[1]!==p[j][1]>q[1]&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 // The creek leaving a lake, followed downstream. The lines run the way the water flows.
 function outlet(l,streams){const rings=cut(l.d),from=new Map();for(const t of streams){const k=t.p[0].join();from.has(k)?from.get(k).push(t):from.set(k,[t])}
   const seen=new Set(),todo=streams.filter(t=>within(t.p[0],rings));while(todo.length){const t=todo.pop();if(seen.has(t))continue;seen.add(t);todo.push(...from.get(t.p.at(-1).join())||[])}return seen}
-function topo(l){const sec=$('topo');topoWatch?.disconnect();getContours().then(()=>{if(cur!==l||!sec.isConnected)return;sec.hidden=false;let w=0;
-  topoWatch=new ResizeObserver(()=>{const n=Math.round(sec.clientWidth);if(n&&n!==w){w=n;drawTopo(l,...sec.querySelectorAll('svg'),n)}});topoWatch.observe(sec)}).catch(()=>{sec.hidden=true})}
-function drawTopo(l,svg,ruler,P){const T=terrain(),[bx,by0,bw,bh]=l.box,side=Math.max(118,Math.max(bw,bh)*1.38),k=P/side,x0=bx+bw/2-side/2,y0=by0+bh/2-side/2,X=x=>(x-x0)*k,Y=y=>(y-y0)*k;
+// The square of ground each lake's map shows.
+const mapArea=l=>{const[x,y,w,h]=l.box,side=Math.max(118,Math.max(w,h)*1.38);return[x+w/2-side/2,y+h/2-side/2,side]};
+function topo(l){const sec=$('topo'),[x,y,side]=mapArea(l);topoWatch?.disconnect();Promise.all([getContours(),...covers(x,y,side,side).map(getLines)]).then(([,...ground])=>{if(cur!==l||!sec.isConnected)return;sec.hidden=false;let w=0;
+  topoWatch=new ResizeObserver(()=>{const n=Math.round(sec.clientWidth);if(n&&n!==w){w=n;drawTopo(l,ground,...sec.querySelectorAll('svg'),n)}});topoWatch.observe(sec)}).catch(()=>{sec.hidden=true})}
+function drawTopo(l,ground,svg,ruler,P){const T=terrain(),[x0,y0,side]=mapArea(l),k=P/side,X=x=>(x-x0)*k,Y=y=>(y-y0)*k;
   const see=t=>t.b[0]<x0+side&&t.b[2]>x0&&t.b[1]<y0+side&&t.b[3]>y0,join=a=>a.map(t=>t.d).join('');
   svg.setAttribute('viewBox',`0 0 ${P} ${P}`);svg.setAttribute('aria-label',`Contour map of the area around ${l.name}`);svg.replaceChildren();
-  const g=s('g',{transform:`translate(${-x0*k} ${-y0*k})scale(${k})`},svg),lines=T.lines.map(([z,a])=>[z,a.filter(see)]).filter(a=>a[1].length);
-  s('path',{class:'contour',d:lines.map(a=>join(a[1])).join('')},g);
+  const g=s('g',{transform:`translate(${-x0*k} ${-y0*k})scale(${k})`},svg),fine=s('g',{transform:'scale(.04)'},g);
+  for(const q of ground){s('path',{class:'contour',d:q.small},fine);s('path',{class:'contour big',d:q.big},fine)}
   const st=T.streams.filter(see),down=outlet(l,T.streams);s('path',{class:'stream',d:join(st.filter(t=>!down.has(t)))},g);s('path',{class:'stream out',d:join(st.filter(t=>down.has(t)))},g);
   s('path',{class:'pond',d:join(T.waters.filter(see))},g);const trails=T.trails.filter(see);s('path',{class:'path',d:join(trails)},g);
   const near=LAKES.filter(o=>o!==l&&see({b:[o.box[0],o.box[1],o.box[0]+o.box[2],o.box[1]+o.box[3]]}));
   for(const o of near)s('path',{class:'pond',d:o.d},s('a',{href:'#'+o.id,tabindex:-1},g));s('path',{class:'mine',d:l.d},g);
   // Names first, then summits, then heights along the contour lines, each only where it has room.
-  const fs=P<420?12:14,used=[],px=o=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const m of o.d.matchAll(/([\d.]+) ([\d.]+)/g)){const x=X(+m[1]),y=Y(+m[2]);if(x<0||y<0||x>P||y>P)continue;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]},hit=(r,a)=>a.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]),inside=r=>r[0]>4&&r[1]>4&&r[2]<P-4&&r[3]<P-4;
+  const fs=P<420?12:14,used=[],px=o=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const m of o.d.matchAll(/([\d.]+) ([\d.]+)/g)){const x=X(+m[1]),y=Y(+m[2]);if(x<0||y<0||x>P||y>P)continue;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]},inside=r=>r[0]>4&&r[1]>4&&r[2]<P-4&&r[3]<P-4;
   const shapes=[l,...near].map(px);
   const tw=t=>t.length*fs*.56,write=(t,x,y,r,c,p=svg)=>{used.push(r);const e=s('text',{x,y,'font-size':fs,'text-anchor':'middle',class:c},p);e.textContent=t};
   const name=(o,c,p)=>{const[a,b,e,f]=px(o);if(e<a)return;const h=tw(o.name)/2+3,cx=Math.max(h+5,Math.min(P-h-5,(a+e)/2)),cy=(b+f)/2;
@@ -159,15 +186,8 @@ function drawTopo(l,svg,ruler,P){const T=terrain(),[bx,by0,bw,bh]=l.box,side=Mat
   name(l,'own',svg);for(const o of near.sort((a,b)=>b.acres-a.acres))name(o,'',s('a',{href:'#'+o.id,tabindex:-1},svg));
   for(const[x,y,z]of SUMMITS){const cx=X(x),cy=Y(y),n=GEO.peaks.find(q=>Math.hypot(q[1]-x,q[2]-y)<2),t=(n?n[0]+' ':'')+num(n?n[3]:Math.round(z/10)*10),h=tw(t)+4;
     for(const q of[cx+9,cx-9-h]){const r=[q-2,cy-fs/2-3,q+h,cy+fs/2+3],m=[cx-6,cy-6,cx+6,cy+6];if(inside(r)&&inside(m)&&!hit(r,used)&&!hit(r,shapes)){s('path',{class:'summit',d:`M${cx-4} ${cy-4}l8 8m0-8l-8 8`},svg);used.push(m);write(t,q+h/2,cy+fs*.35,r,'high');break}}}
-  const tp=trails.flatMap(t=>t.p.map(q=>[X(q[0]),Y(q[1])])),half=fs*1.6,spots=[];
-  for(const[z,a]of lines)for(const t of a){const q=t.p.map(p=>[X(p[0]),Y(p[1])]);let d=0;const at=[0];for(let i=1;i<q.length;i++)at.push(d+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));
-    const on=m=>{let i=1;while(i<q.length-1&&at[i]<m)i++;const f=(m-at[i-1])/(at[i]-at[i-1]||1);return[q[i-1][0]+(q[i][0]-q[i-1][0])*f,q[i-1][1]+(q[i][1]-q[i-1][1])*f]};
-    for(let m=half+6;m<d-half-6;m+=14){const u=on(m-half),v=on(m+half),c=on(m),x=(u[0]+v[0])/2,y=(u[1]+v[1])/2,bend=Math.hypot(c[0]-x,c[1]-y)+(2*half-Math.hypot(v[0]-u[0],v[1]-u[1]));
-      if(bend<5&&x>half+4&&y>half+4&&x<P-half-4&&y<P-half-4){let r=Math.atan2(v[1]-u[1],v[0]-u[0])*180/Math.PI;if(r>90)r-=180;if(r<-90)r+=180;spots.push({z,x,y,r,score:bend+Math.abs(r)/12})}}}
-  spots.sort((a,b)=>a.score-b.score);const put=[],count={};
-  for(const o of spots){if(put.length>=9)break;const w=Math.abs(Math.cos(o.r*Math.PI/180))*half+fs*.5,h=Math.abs(Math.sin(o.r*Math.PI/180))*half+fs*.5,r=[o.x-w,o.y-h,o.x+w,o.y+h];
-    if(count[o.z]>=2||put.some(u=>Math.hypot(u.x-o.x,u.y-o.y)<(u.z===o.z?P*.45:P*.17))||hit(r,used)||hit(r,shapes)||tp.some(q=>q[0]>r[0]&&q[0]<r[2]&&q[1]>r[1]&&q[1]<r[3]))continue;
-    put.push(o);count[o.z]=(count[o.z]||0)+1;const e=s('text',{transform:`translate(${o.x} ${o.y})rotate(${o.r})`,y:fs*.35,'font-size':fs*.88,'text-anchor':'middle',class:'height'},svg);e.textContent=num(+o.z)}
+  const tp=trails.flatMap(t=>t.p.map(q=>[X(q[0]),Y(q[1])]));
+  for(const o of heights(ground.flatMap(q=>q.index),X,Y,P,P,fs,r=>hit(r,used)||hit(r,shapes)||tp.some(q=>q[0]>r[0]&&q[0]<r[2]&&q[1]>r[1]&&q[1]<r[3]),9))s('text',{transform:`translate(${o.x} ${o.y})rotate(${o.r})`,y:fs*.35,'font-size':fs*.88,'text-anchor':'middle',class:'height'},svg).textContent=num(+o.z);
   const m=k*GEO.mi;ruler.replaceChildren();ruler.setAttribute('viewBox',`0 0 ${P} 34`);s('path',{d:`M1 32H${m}M1 22V32M${m/2} 22V32M${m} 22V32M${m/4} 27V32M${m*.75} 27V32`},ruler);
   for(const[x,t]of[[0,'0'],[m/2,'0.5'],[m,'1 mi']])s('text',{x,y:15,'font-size':fs*.88,'text-anchor':x?'middle':'start'},ruler).textContent=t}
 
