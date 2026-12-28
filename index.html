@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a simple outline map with a dot for each named lake, and a switch to a shaded relief map or a satellite photo. Pick any lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, and a tally of lakes photographed and still to go. A lake atlas, trail journal and photo log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@200;300;400;600;700&display=swap">
 <link rel="stylesheet" href="site.css"></head><body>
-<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">All lakes</a><a href="#about">About</a></nav></header>
+<header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">Lakes</a><a href="#credits">Notes</a><a href="#about">About Me</a></nav></header>
 <main>
 <div id="stage">
   <section id="panel" aria-live="polite"></section>
@@ -18,14 +18,21 @@
   <div class="tools"><label>Find a lake<input id="q" type="search" autocomplete="off"></label><label>Area<select id="reg"></select></label><label>Photos<select id="state"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">To photograph</option></select></label></div>
   <p id="count" role="status"></p><ul id="grid"></ul></section>
 </div>
-<section id="about" class="band"><h1>About This Project</h1><div class="cols"><div>
-  <p>Created by Aaron Brown, this project sets out to document all the named lakes of California’s Emigrant Wilderness, just north of Yosemite: visiting each one, photographing it and keeping notes along the way.</p>
-  <p>It was inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park, and by the Lakes of Desolation Wilderness map. This site is not affiliated with either.</p>
+<section id="credits" class="band page" hidden><h1>Notes</h1><div class="cols"><div>
+  <p>How this site was put together, and where the information comes from.</p>
+  <h2>The Maps</h2>
+  <p>Lake shapes, names, elevations, creeks, contour lines, most trails and the wilderness boundary come from the <a href="https://www.usgs.gov/">U.S. Geological Survey</a>. Sizes and elevations are measured from that data and are approximate; lakes shrink through the summer.</p>
+  <p>The satellite view is from August 3, 2025, and contains modified <a href="https://www.copernicus.eu/">Copernicus</a> Sentinel data.</p>
+  <h2>Trails</h2>
+  <p>This map is not for navigation. Mapped trails have gaps, and some shown here are faint or gone. Trails around Buck Lakes, Huckleberry Lake and Emigrant Lake were redrawn by hand from <a href="https://caltopo.com/">CalTopo</a>, and breaks in the trail from Boundary Lake to Huckleberry Lake are filled in with a best guess.</p>
   <p>Rules change. Check the <a href="https://www.fs.usda.gov/r05/stanislaus/wilderness">Stanislaus National Forest wilderness page</a> before each trip.</p>
-  <h2>About the Map</h2>
-  <p>Lake shapes, names, elevations, trails and the wilderness boundary come from the U.S. Geological Survey. The satellite view is from August 3, 2025, and contains modified Copernicus Sentinel data. Sizes and elevations are measured from that data and are approximate; lakes shrink through the summer. Background notes are paraphrased from trip reports, forums and Forest Service documents.</p>
-  <p>This map is not for navigation. Mapped trails have gaps, and some shown here are faint or gone. Trails around Buck Lakes, Huckleberry Lake and Emigrant Lake were redrawn by hand from <a href="https://caltopo.com/">CalTopo</a>, and breaks in the trail from Boundary Lake to Huckleberry Lake are filled in with a best guess.</p></div>
+  <h2>Public Descriptions</h2>
+  <p>The Public Description on each lake page is a short summary written with AI from trip reports, forums and guides, some of them 10 to 20 years old. The details have not been checked on the ground. The main sources were:</p>
+  <ul class="sources"><li><a href="https://www.zscapes.com/page-70/page-72/emigrantlakespeaks.html">zScapes Adventures</a>, for lake names and history</li><li><a href="https://www.highsierratopix.com/">High Sierra Topix</a> and <a href="https://backpackinglight.com/">Backpacking Light</a> forums</li><li><a href="https://badmountain.org/eastern-emigrant-exploration">Bad Mountain</a></li><li><a href="https://backpackthesierra.blogspot.com/2010/12/lonely-backcountry-lakes-of-emigrant.html">Backpack the Sierra</a></li><li><a href="https://sierrarecmagazine.com/article/yellow-hammer-historic-cabin/">Sierra Rec Magazine</a></li><li>Trip reports by <a href="https://www.bytwerk.com/sierra/2008.htm">Randall Bytwerk</a>, <a href="https://yourownhike.com/trips/emigrant2022aug">Your Own Hike</a>, <a href="https://drze.us/trips/200408/">drze.us</a>, <a href="https://www.nbrhd.net/Backpacking/2020EmigrantWildernessJenniferAug11/2020EmigrantWilderness.htm">nbrhd.net</a> and <a href="https://www.littlegrunts.com/backpacking-granite-lake-emigrant-wilderness/">Little Grunts</a></li><li><a href="https://www.hmdb.org/m.asp?m=49884">Historical Marker Database</a>, for the 1852 wagon party</li><li>California Department of Fish and Game’s guide to the Emigrant Basin, and Stanislaus National Forest documents</li></ul></div>
   <div><svg id="areamap" role="img" aria-label="Map of the wilderness divided into its five areas: Gianelli, Crabtree, Cherry Creek Granite, Emigrant Basin, and Granite Dome and Northern Crest"></svg><p class="cap">The five areas used on this site. The dashed lines are approximate, not official boundaries.</p></div></div></section>
+<section id="about" class="band page" hidden><h1>About Me</h1>
+  <p>I’m Aaron Brown. This is my project to document all the named lakes of California’s Emigrant Wilderness, just north of Yosemite: visiting each one, photographing it and keeping notes along the way.</p>
+  <p>It was inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park, and by the Lakes of Desolation Wilderness map. This site is not affiliated with either.</p></section>
 </main>
 <script src="geo.js"></script><script src="notes.js"></script><script src="site.js"></script>
 </body></html>

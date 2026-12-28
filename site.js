@@ -256,9 +256,9 @@ function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$(
 for(const i of['q','reg','state'])$(i).addEventListener('input',grid);
 
 /* ---------- routes ---------- */
-function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur,about=h==='about';
-  // About is its own page: it takes the place of the map and the lists.
-  document.body.classList.toggle('about',about);for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',about&&a.hash==='#about');link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
+function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur,page=['credits','about'].includes(h)?h:'';
+  // Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
+  document.body.classList.toggle('solo',!!page);for(const i of['credits','about'])$(i).hidden=i!==page;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
   if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
   else{form=null;if(first===true||was||!panel.firstChild){home();fly(whole())}h==='lakes'?$('lakes').scrollIntoView():first!==true&&scrollTo(0,0)}}
