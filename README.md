@@ -18,6 +18,8 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 { "gem-lake": { "visited": "2027-06-28", "text": "Notes", "photos": [{ "id": "gem-1", "caption": "South shore" }] } }
 ```
 
+With each update, set the `datetime` on `#updated` in `index.html`. It is the "Site last updated" date on the Notes page.
+
 To preview it, run `python3 -m http.server` here and open http://localhost:8000.
 
 satellite.jpg is a Sentinel-2 image from August 3, 2025 (contains modified Copernicus Sentinel data 2025), cropped to the same extent as the relief maps.
