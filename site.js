@@ -111,14 +111,14 @@ function lakePage(l){const bits=[];
   if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
   $('stage').className='lake';const tr=l.trail<.06?'':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
-  <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}</dl></div>
+  <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}</dl></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
   <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div><p id="noted" class="cap" hidden></p></section>
   <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts">${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>`;
+  <dl class="facts">${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */
