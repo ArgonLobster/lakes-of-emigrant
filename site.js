@@ -184,11 +184,10 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   $('journal').replaceChildren(...k);const strip=$('journal').querySelector('.strip');if(strip&&!force)strip.scrollLeft=old;
   const seen=day(x?.visited).replace(/^(\w{3})\w+/,'$1');$('seen').hidden=!seen;$('seen').textContent=seen&&'Last visited '+seen;
   if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
-  if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
-  else if(!x?.text)n.push(el('p',{textContent:'No notes yet.'}));
+  if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
   $('mine').replaceChildren(...n);const stamp=(id,on,d)=>{$(id).hidden=!on;$(id).textContent=on?'Last modified '+when(d):''},said=storage!=='wait'&&!!reportText(cur.id);
-  // An empty Notes section only shows to the owner, who can fill it in.
-  $('notes').hidden=storage==='on'&&!own&&!x?.text;stamp('noted',x?.text&&x.noted,x?.noted);$('about-lake').hidden=!said;stamp('described',said,x?.described||NOTES_DATE);
+  // No notes, no section. The owner adds some with Edit at the top of the page.
+  $('notes').hidden=!n.length;stamp('noted',x?.text&&x.noted,x?.noted);$('about-lake').hidden=!said;stamp('described',said,x?.described||NOTES_DATE);
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
 // Panoramas (twice as wide as tall, or more) each fill the width, on top. Of the rest, one photo fills the width and
