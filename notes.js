@@ -3,9 +3,15 @@ const NOTES_DATE='2026-12-28T05:50Z';
 // Hand-editable. Background notes for each lake, paraphrased from trip reports, forums and
 // Forest Service pages collected in December 2026. None of it has been checked on the ground.
 // Your own notes and photos are NOT here: those are added on each lake's page and saved with the site.
+// In alphabetical order, which is how the lists show them.
 const REGIONS = {
-  west: 'Gianelli', waterhouse: 'Waterhouse', chain: 'Crabtree', cherry: 'Cherry Creek Granite',
-  emigrant: 'Emigrant Basin', dome: 'Granite Dome', crest: 'Northern Crest'
+  cherry: 'Cherry Creek Granite',
+  chain: 'Crabtree',
+  emigrant: 'Emigrant Basin',
+  west: 'Gianelli',
+  dome: 'Granite Dome',
+  crest: 'Northern Crest',
+  waterhouse: 'Waterhouse'
 };
 const ONE_NIGHT = ['camp-lake','bear-lake','grouse-lake','powell-lake','waterhouse-lake'];
 const NOTES = {
