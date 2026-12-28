@@ -4,7 +4,7 @@ A map and guide to the lakes of California's Emigrant Wilderness, with field not
 It is a plain static site with no build step, so GitHub Pages can serve it from the main branch.
 
 - `index.html`, `site.css`, `site.js`: the site
-- `geo.js`: map shapes and lake measurements, generated from U.S. Geological Survey data
+- `geo.js`: map shapes, creeks and lake measurements, generated from U.S. Geological Survey data
 - `notes.js`: background notes, dams and rules, edited by hand
 - `field-notes.json`: visit dates, notes and photo captions, by lake
   (an optional `reports` text replaces that lake's trip report notes from `notes.js`)
