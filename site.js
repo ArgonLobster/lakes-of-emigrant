@@ -14,7 +14,7 @@ const theme=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':m
 theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 s('path',{class:'veil','fill-rule':'evenodd',d:`M0 0H${GEO.w}V${GEO.h}H0Z${GEO.boundary}`},map);
-s('path',{class:'stream',d:GEO.streams},map);s('path',{class:'out',d:GEO.waters},map);s('path',{class:'trail',d:GEO.trails},map);s('path',{class:'edge',d:GEO.boundary},map);
+s('path',{class:'stream',d:GEO.streams},map);s('path',{class:'out',d:GEO.waters},map);s('path',{class:'trail',d:GEO.trails+TRAIL_FILL},map);s('path',{class:'edge',d:GEO.boundary},map);
 const link=new Map();
 for(const l of LAKES){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':l.name},map);s('path',{class:'hit',d:l.d},a);s('path',{class:'w',d:l.d},a);a.dataset.id=l.id;link.set(l.id,a)}
 const top=s('g',{class:'shape'},map);
