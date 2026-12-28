@@ -119,7 +119,7 @@ function lakePage(l){
   <section id="about-lake"><h3>Public Description</h3><div id="reports"></div><p id="described" class="cap" hidden></p></section>
   <h3>More Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
-  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
+  <dl class="facts">${fact('Elevation',num(l.elev)+' ft'+fire)}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts<2?'Length':/Lakes$/.test(l.name)?'Longest lake':'Longest basin',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${tr&&fact('Closest mapped trail',tr)}${ONE_NIGHT.includes(l.id)?fact('Camping','One-night limit'):''}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>
   <section id="topo" aria-label="Map around the lake" hidden><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>`;
   topo(l);journal(true)}
 
@@ -257,7 +257,9 @@ function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$(
 for(const i of['q','reg','state'])$(i).addEventListener('input',grid);
 
 /* ---------- routes ---------- */
-function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur,page=['credits','about'].includes(h)?h:'';
+// Links from before these lakes were split.
+const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake'};
+function route(first){const h0=location.hash.slice(1),h=MOVED[h0]||h0,l=by.get(h)||null,was=cur,page=['credits','about'].includes(h)?h:'';
   // Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
   document.body.classList.toggle('solo',!!page);for(const i of['credits','about'])$(i).hidden=i!==page;for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
