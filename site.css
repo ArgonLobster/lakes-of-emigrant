@@ -89,6 +89,5 @@ body:not(.about) #about,.about :is(#stage,#below){display:none}#about h1{max-wid
 #journal{container-type:inline-size}
 .arrow{position:absolute;top:calc(var(--tall)/2 - 22px);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);border-color:var(--line);opacity:.92}.arrow[hidden]{display:none}.arrow.previous{left:8px}.arrow.next{right:8px}.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .photoset{display:grid;gap:14px}
-#modified{border-top:1px solid var(--line);padding:18px max(3vw,16px);font-size:15px;color:var(--soft);text-align:center}
 .facts .chips a{min-height:28px}
 #panel #noted{font-size:14.5px;color:var(--soft)}

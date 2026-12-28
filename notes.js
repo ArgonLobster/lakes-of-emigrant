@@ -1,5 +1,3 @@
-// When the site itself was last changed, shown at the bottom of every page. Update it with each change.
-const UPDATED='2026-12-28T05:41Z';
 // When the notes below were last changed, shown under a lake's notes until that lake's notes are edited on the site.
 const NOTES_DATE='2026-12-28T04:59Z';
 // Hand-editable. Background notes for each lake, paraphrased from trip reports, forums and

@@ -111,14 +111,14 @@ function lakePage(l){const bits=[];
   if(l.id==='emigrant-lake')bits.push('No campfires near the lake.');else if(l.elev>=9050)bits.push('No campfires: the lake is above 9,000 feet.');else if(l.elev>8950)bits.push('Close to the 9,000-foot campfire limit, so check before lighting one.');
   $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
   panel.innerHTML=`<div class="row"><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a><button type="button" id="edit" class="main" hidden>Edit</button></div><div class="title"><div><h1>${esc(l.name)}</h1><p class="where"><span>${esc(REGIONS[l.region])}</span><span id="seen" hidden></span></p></div>
-  <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}</dl></div>
+  <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}${fact('Rank',rank(l,'acres')===1?'Largest':ord(rank(l,'acres'))+'largest')}</dl></div>
   <section id="editor" aria-label="Edit this lake"></section><section id="journal" aria-label="Photos"></section>
   <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div><p id="noted" class="cap" hidden></p></section>
   <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
-  <h3>Lake Details</h3>
+  <h3>Additional Information</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts">${fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>`;
+  <dl class="facts">${fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */
@@ -215,7 +215,7 @@ const original=id=>(NOTES[id]||[]).join('\n\n'), reportText=id=>docs.get(id)?.re
 function reports(){const b=$('reports');if(b&&cur)b.replaceChildren(...reportText(cur.id).split(/\n\s*\n/).filter(t=>t.trim()).map(t=>el('p',{className:'entry',textContent:t.trim()})))}
 // One write at a time. Always starts from what is stored now, so a photo added elsewhere is kept.
 function save(id,change){const job=queue.then(async()=>{const ref=db.doc('lakes/'+id),n=await ref.get(),x=n.exists?n.data():{};if(!n.exists&&n.metadata?.fromCache)throw Error('the site is offline');
-  const p={...change(x),modified:new Date().toISOString()};if(n.exists)await ref.update(p);else await ref.set({visited:'',text:'',photos:[],...p});docs.set(id,{...x,...p});dotsDraw()});queue=job.catch(()=>{});return job}
+  const p=change(x);if(n.exists)await ref.update(p);else await ref.set({visited:'',text:'',photos:[],...p});docs.set(id,{...x,...p});dotsDraw()});queue=job.catch(()=>{});return job}
 // Shrinks to 2400px and re-encodes, which also drops the photo's hidden GPS data.
 async function shrink(f){let b;try{b=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{throw Error(`${f.name} can’t be read here. Try a JPEG or PNG`)}
   const r=Math.min(1,2400/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*r),height:Math.round(b.height*r)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
@@ -234,9 +234,7 @@ async function showPhoto(c,pid,id,field,done){const on=c.checked;c.disabled=true
 async function removePhoto(b,pid,id,field,done){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove for good?';return}
   b.disabled=true;try{await save(id,x=>({[field]:(x[field]||[]).filter(p=>p.id!==pid)}));assets.delete(pid).catch(()=>{});done(id,'Photo removed.',true)}catch(e){b.disabled=false;done(id,'Not removed: '+(e?.message||'no connection'))}}
 const when=d=>new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-// The latest of the site's own date (UPDATED in notes.js) and any lake's last saved edit.
-function modified(){const t=[UPDATED,...[...docs.values()].map(x=>x?.modified)].map(d=>Date.parse(d)).filter(Boolean);$('modified').textContent='Last modified '+when(Math.max(...t))}
-function dotsDraw(){modified();for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid()}
+function dotsDraw(){for(const m of[link,spots,areaDots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
