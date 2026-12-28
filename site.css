@@ -91,3 +91,4 @@ body:not(.about) #about,.about :is(#stage,#below){display:none}#about h1{max-wid
 .photoset{display:grid;gap:14px}
 #modified{border-top:1px solid var(--line);padding:18px max(3vw,16px);font-size:15px;color:var(--soft);text-align:center}
 .facts .chips a{min-height:28px}
+#panel #noted{font-size:14.5px;color:var(--soft)}
