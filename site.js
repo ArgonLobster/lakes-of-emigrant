@@ -11,7 +11,7 @@ let hosted=false,ponds=false,all=false,cur=null, docs=new Map(), db=null, assets
 /* ---------- map ---------- */
 const map=$('map'), box=$('mapbox'); let W=1,H=1,v={x:GEO.w/2,y:GEO.h/2,k:.5}, raf=0;
 const relief=s('image',{width:GEO.w,height:GEO.h,preserveAspectRatio:'none'},map);
-const theme=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;relief.setAttribute('href',d?'relief-dark.jpg':'relief-light.jpg')};
+const theme=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches;relief.setAttribute('href',box.classList.contains('sat')?'satellite.jpg':d?'relief-dark.jpg':'relief-light.jpg')};
 theme();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 const themeWatch=new MutationObserver(theme);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 s('path',{class:'veil','fill-rule':'evenodd',d:`M0 0H${GEO.w}V${GEO.h}H0Z${GEO.boundary}`},map);
@@ -45,9 +45,10 @@ const openLake=(i,e)=>{if(i!==cur?.id)location.hash=i;else if(e.detail<2&&!form&
 sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)openLake(i,e)});
 sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i||i===cur?.id;if(!t.hidden){t.textContent=title(by.get(i));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
-const mode=on=>{box.classList.toggle('detail',on);for(const b of $('mode').children)b.setAttribute('aria-pressed',!!b.dataset.v===on);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
-for(const b of $('mode').children)b.onclick=()=>{const on=!!b.dataset.v;mode(on);$('tip').hidden=true;fly(cur?around(cur):whole());try{localStorage.setItem('usgs',on?'1':'')}catch{}};
-try{mode(!!localStorage.getItem('usgs'))}catch{}
+// Map style: '' outline, '1' USGS, 'sat' satellite.
+const mode=m=>{box.classList.toggle('detail',!!m);box.classList.toggle('sat',m==='sat');theme();for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===m);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
+for(const b of $('mode').children)b.onclick=()=>{const m=b.dataset.v;mode(m);$('tip').hidden=true;fly(cur?around(cur):whole());try{localStorage.setItem('usgs',m)}catch{}};
+try{mode(localStorage.getItem('usgs')||'')}catch{}
 const minK=()=>Math.max(W/GEO.w,H/GEO.h), maxK=14;
 function clamp(q){q.k=Math.min(maxK,Math.max(minK(),q.k));const a=W/2/q.k,b=H/2/q.k;q.x=Math.min(GEO.w-a,Math.max(a,q.x));q.y=Math.min(GEO.h-b,Math.max(b,q.y));return q}
 function draw(){clamp(v);const w=W/v.k,h=H/v.k,x0=v.x-w/2,y0=v.y-h/2;map.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);

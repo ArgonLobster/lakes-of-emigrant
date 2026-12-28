@@ -16,3 +16,5 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 ```
 
 To preview it, run `python3 -m http.server` here and open http://localhost:8000.
+
+satellite.jpg is a Sentinel-2 image from August 3, 2025 (contains modified Copernicus Sentinel data 2025), cropped to the same extent as the relief maps.

@@ -72,3 +72,8 @@ footer{background:var(--deep);color:var(--soft);font-size:15px;display:grid;gap:
 #stage #mapbox:not(.detail){background:var(--bg)}#sketch .here{pointer-events:none}#sketch .here .ring{r:calc(var(--u)*8.5);fill:var(--bg);stroke:var(--ink);stroke-width:1px;vector-effect:non-scaling-stroke}#sketch .here circle:not(.ring){r:calc(var(--u)*6)}#sketch .here circle.todo{fill:var(--mark)}#sketch .here text{font-size:calc(var(--u)*15);font-weight:700;letter-spacing:0;text-transform:none;fill:var(--ink);transform:translateY(calc(var(--u)*-18))}#about{border-top:1px solid var(--line)}#about p{max-width:68ch;margin-inline:auto auto;margin-top:16px}#about p{margin-inline:max(0px,calc((100% - 1240px)/2)) auto}
 .detail #mode{bottom:64px}
 @media(max-width:600px){.lake #sketch>text{display:none}#sketch text{font-size:calc(var(--u)*8);letter-spacing:.06em;stroke-width:3px}#sketch .creek{stroke-width:1.8}#sketch .line{stroke-width:2.5}#sketch circle{r:calc(var(--u)*4)}#sketch .todo circle{r:calc(var(--u)*3.2)}.detail #mode{bottom:52px}#mode button{min-height:36px;padding:6px 14px;font-size:14px}#mapswitch{font-size:14px;min-height:36px;padding:0 10px}}
+
+/* Satellite: lakes are outlines so the photo shows through */
+.sat #map .veil{fill:#000;opacity:.4}.sat #map .edge{stroke:#fff}.sat #map .trail{stroke:#ffe9a8;opacity:.75}.sat #map .out,.sat #map .stream{display:none}
+.sat #map .w{fill:#0000;stroke:#7cc4ff;stroke-width:1.6}.sat #map a.todo .w{fill:#0000;stroke:#ff6b57}.sat #map a:hover .w,.sat #map a.on .w{stroke:#fff;stroke-width:2.2}
+.sat #map text,.sat #map text.minor{fill:#fff;stroke:#000b}.sat #map .head{fill:#fff}
