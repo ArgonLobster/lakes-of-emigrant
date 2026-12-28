@@ -10,6 +10,7 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 - `field-notes.json`: visit dates, notes and photo captions, by lake
   (an optional `reports` text replaces that lake's trip report notes from `notes.js`)
   (a photo with `"hidden": true` is left off the page)
+  (`modified` is when that lake was last edited; `UPDATED` in `notes.js` is when the site was)
 - `photos/`: one JPEG per photo, named by the `id` in `field-notes.json`
 
 ```json
