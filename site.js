@@ -186,13 +186,22 @@ function journal(force){const j=$('journal');if(!j||!cur)return;reports();const 
   $('mine').replaceChildren(...n);
   const e=$('edit');e.hidden=!!form||!own||storage!=='on';e.onclick=()=>{const t=reportText(cur.id);form={id:cur.id,visited:x?.visited||'',text:x?.text||'',reports:t,was:t,caps:{}};journal(true);$('visited').focus()};
   $('editor').replaceChildren(...form?[editor(pics)]:[],el('p',{id:'notemsg',role:'status'}))}
-// One photo fills the width. Two or more sit side by side and scroll sideways, with arrows for a mouse.
-function gallery(figs){if(figs.length<2)return el('div',{className:'photos'},...figs);
+// Panoramas (twice as wide as tall, or more) each fill the width, on top. Of the rest, one photo fills the width and
+// two or more go in a sideways gallery. A photo's shape is only known once it loads, and is then remembered.
+const shapes=new Map();
+function gallery(figs){const out=el('div',{className:'photoset'}),img=f=>f.querySelector('img'),wide=f=>shapes.get(img(f).src)>=2;let now='';
+  const lay=()=>{const w=figs.filter(wide),rest=figs.filter(f=>!wide(f)),k=w.length+'/'+figs.map(f=>+wide(f));if(k===now)return;now=k;
+    out.replaceChildren(...w.map(f=>el('div',{className:'photos'},f)),...rest.length>1?[strip(rest)]:rest.map(f=>el('div',{className:'photos'},f)))};
+  for(const f of figs){const i=img(f),fit=()=>{if(!i.naturalWidth)return;const n=i.naturalWidth/i.naturalHeight;shapes.set(i.src,n);f.style.setProperty('--r',n);lay()};
+    if(figs.length>1)i.loading='eager';if(shapes.has(i.src))f.style.setProperty('--r',shapes.get(i.src));if(i.complete)fit();i.addEventListener('load',fit)}
+  lay();return out}
+// Photos side by side, with arrows for a mouse.
+function strip(figs){
   const t=el('div',{className:'strip',tabIndex:0,role:'group','aria-label':`${figs.length} photos, scroll sideways for more`},...figs);
   const arrow=(d,n,p)=>{const b=el('button',{type:'button',className:'arrow '+n.toLowerCase(),'aria-label':n+' photo',innerHTML:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`});
     b.onclick=()=>{const x=t.scrollLeft,at=figs.map(f=>f.offsetLeft-figs[0].offsetLeft),to=d>0?at.find(a=>a>x+8):at.filter(a=>a<x-8).pop();t.scrollTo({left:to??(d>0?t.scrollWidth:0),behavior:still.matches?'auto':'smooth'})};return b};
   const back=arrow(-1,'Previous','M15 5l-7 7 7 7'),on=arrow(1,'Next','M9 5l7 7-7 7'),ends=()=>{back.hidden=t.scrollLeft<4;on.hidden=t.scrollLeft>t.scrollWidth-t.clientWidth-4};
-  t.addEventListener('scroll',ends,{passive:true});for(const f of figs){const i=f.querySelector('img'),fit=()=>{if(i.naturalWidth)f.style.setProperty('--r',i.naturalWidth/i.naturalHeight);ends()};i.complete&&fit();i.addEventListener('load',fit)}const w=new ResizeObserver(()=>t.isConnected?ends():w.disconnect());w.observe(t);
+  t.addEventListener('scroll',ends,{passive:true});t.addEventListener('load',ends,true);const w=new ResizeObserver(()=>t.isConnected?ends():w.disconnect());w.observe(t);
   return el('div',{className:'gallery'},t,back,on)}
 // One form for the visit date, notes, trip report notes and photo captions.
 function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000}),q=el('textarea',{id:'reporttext',value:form.reports,maxLength:20000}),src0=original(form.id);
