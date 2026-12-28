@@ -12,7 +12,6 @@ const DAMS = {
   'y-meadow-lake':'flow','bear-lake':'flow','cow-meadow-lake':'level','red-can-lake':'level','yellowhammer-lake':'level'
 };
 const ONE_NIGHT = ['camp-lake','bear-lake','grouse-lake','powell-lake','waterhouse-lake'];
-const NO_STOCK = ['bear-lake','camp-lake','deer-lake','grouse-lake','powell-lake','waterhouse-lake','wood-lake'];
 const NOTES = {
   'gem-lake':['Probably the busiest lake in the wilderness: one forum user counted 40 people passing through in a day.','The water is clearer and deeper than at its neighbors. The best campsites are at the south end.'],
   'piute-lake':['A crowded, shady rest stop on the Crabtree Trail. The water is murky.'],
