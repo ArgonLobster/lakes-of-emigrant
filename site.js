@@ -5,7 +5,6 @@ const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a)n in
 const s=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);p&&p.append(e);return e};
 const num=n=>n.toLocaleString('en-US'), ac=n=>n>=10?num(Math.round(n)):String(n);
 const by=new Map([...LAKES,...SMALL].map(l=>[l.id,l])), named=new Set(LAKES.map(l=>l.id));
-const list=ids=>ids.map(i=>by.get(i).name.replace(/ Lakes?$/,'')).sort().join(', ').replace(/, ([^,]*)$/,' and $1 lakes');
 let hosted=false,ponds=false,all=false,cur=null, docs=new Map(), db=null, assets=null, storage='wait';
 
 /* ---------- map ---------- */
@@ -209,13 +208,15 @@ function setPonds(on,keep){ponds=on;$('ponds1').checked=$('ponds2').checked=on;m
   dotsDraw();if(!on&&cur&&!named.has(cur.id))location.hash='home'}
 for(const i of['ponds1','ponds2'])$(i).onchange=e=>setPonds(e.target.checked,true);
 for(const i of['q','reg','state','sort'])$(i).addEventListener('input',grid);
-$('one').textContent=list(ONE_NIGHT);
+
 
 /* ---------- routes ---------- */
-function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
+function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur,about=h==='about';
+  // About is its own page: it takes the place of the map and the lists.
+  document.body.classList.toggle('about',about);for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',about&&a.hash==='#about');if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
   if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
-  else{form=rform=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed','plan','about'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
+  else{form=rform=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
 addEventListener('hashchange',route);
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({form,rform}));
 const start=d=>{if(d?.form&&by.has(d.form.id)&&location.hash.slice(1)===d.form.id)form=d.form;if(d?.rform&&by.has(d.rform.id)&&location.hash.slice(1)===d.rform.id)rform=d.rform;W=box.clientWidth;H=box.clientHeight;v=clamp(whole());let p='';try{p=localStorage.getItem('ponds')}catch{}setPonds(!!p);route(true)};

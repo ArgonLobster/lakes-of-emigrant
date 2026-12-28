@@ -5,7 +5,7 @@ It is a plain static site with no build step, so GitHub Pages can serve it from 
 
 - `index.html`, `site.css`, `site.js`: the site
 - `geo.js`: map shapes, creeks and lake measurements, generated from U.S. Geological Survey data
-- `notes.js`: background notes and rules, edited by hand
+- `notes.js`: background notes, area names and area lines, edited by hand
 - `field-notes.json`: visit dates, notes and photo captions, by lake
   (an optional `reports` text replaces that lake's trip report notes from `notes.js`)
   (a photo with `"hidden": true` is left off the page)

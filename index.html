@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lakes of Emigrant Wilderness</title>
-<meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a simple outline map with a dot for each named lake, and a switch to a shaded relief map or a satellite photo. Pick any lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, a tally of lakes photographed and still to go, and camping rules. A lake atlas, trail journal and photo log.">
+<meta name="claude:search" content="A guide to the lakes of California's Emigrant Wilderness, built around a simple outline map with a dot for each named lake, and a switch to a shaded relief map or a satellite photo. Pick any lake on the map to open its page, with size, elevation and background, and add your own notes and photos there. Also a browsable directory of shorelines at one scale, and a tally of lakes photographed and still to go. A lake atlas, trail journal and photo log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@200;300;400;600;700&display=swap">
 <link rel="stylesheet" href="site.css"></head><body>
 <header><a class="brand" href="#home">Lakes of Emigrant Wilderness</a><nav><a href="#lakes">All lakes</a><a href="#about">About</a></nav></header>
@@ -22,17 +22,13 @@
   <label class="switch"><input type="checkbox" role="switch" id="ponds2">Show unnamed lakes here and on the USGS map</label>
   <div id="pondbox" hidden><div class="tools"><label>Near which lake?<input id="pq" type="search" autocomplete="off"></label><label>Photos<select id="pstate"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">To photograph</option></select></label><label>Sort by<select id="psort"><option value="acres">Largest first</option><option value="elev">Highest first</option><option value="near">Closest named lake</option></select></label></div>
   <p id="pcount" role="status"></p><ul id="plist"></ul><button type="button" id="pmore">Show all</button></div></section>
-<section id="plan" class="band"><h2>Before You Go</h2>
-  <div class="rules">
-  <div><h3>Permit</h3><p>Required for any overnight trip. Free, with no quota, from Stanislaus National Forest.</p></div>
-  <div><h3>Campfires</h3><p>None above 9,000 feet, and none near Emigrant Lake. Sources give that distance as a quarter or a half mile, so ask the ranger station.</p></div>
-  <div><h3>Camping</h3><p>At least 100 feet from lakes, streams and trails. One night only at <span id="one"></span>.</p></div></div>
-  <p>Rules change. Check the <a href="https://www.fs.usda.gov/r05/stanislaus/wilderness">Stanislaus National Forest wilderness page</a> before each trip.</p></section>
-<section id="about" class="band"><h2>About This Project</h2><div class="cols"><div>
+</div>
+<section id="about" class="band"><h1>About This Project</h1><div class="cols"><div>
   <p>Created by Aaron Brown, this project sets out to document all the named lakes of California’s Emigrant Wilderness, just north of Yosemite: visiting each one, photographing it and keeping notes along the way.</p>
-  <p>It was inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park, and by the Lakes of Desolation Wilderness map. This site is not affiliated with either.</p></div>
+  <p>It was inspired by <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, Mike Mullen’s project to photograph the 167 named lakes in the national park, and by the Lakes of Desolation Wilderness map. This site is not affiliated with either.</p>
+  <p>Rules change. Check the <a href="https://www.fs.usda.gov/r05/stanislaus/wilderness">Stanislaus National Forest wilderness page</a> before each trip.</p></div>
   <div><svg id="areamap" role="img" aria-label="Map of the wilderness divided into its five areas: Gianelli, Crabtree, Cherry Creek Granite, Emigrant Basin, and Granite Dome and Northern Crest"></svg><p class="cap">The five areas used on this site. The dashed lines are approximate, not official boundaries.</p></div></div></section>
-</div></main>
+</main>
 <footer class="band"><p>Lake shapes, names, elevations, trails and the wilderness boundary come from the U.S. Geological Survey. The satellite view is from August 3, 2025, and contains modified Copernicus Sentinel data. Sizes and elevations are measured from that data and are approximate; lakes shrink through the summer. Background notes are paraphrased from trip reports, forums and Forest Service documents.</p><p>“Off trail” means a tenth of a mile or more from any trail in the map data.</p><p>This map is not for navigation. Mapped trails have gaps, and some shown here are faint or gone.</p></footer>
 <script src="geo.js"></script><script src="notes.js"></script><script src="site.js"></script>
 </body></html>
