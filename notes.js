@@ -19,7 +19,7 @@ const NOTES = {
   'camp-lake':['The first lake in from Crabtree: small, green and ringed by forest. It is pretty but busy, and one hiker called it too overused for good camping. Another had grouse wander through camp two days running.'],
   'upper-chain-lake':['The first of the two main Chain Lakes; its water drains west toward the lower lake. Smaller, swampier ponds nearby are slowly turning to meadow. The rough road to Box Springs takes longer than the short hike and keeps the crowds away. The trail can be hard to follow.'],
   'lower-chain-lake':['About the same size as the upper lake and about 500 feet northwest of it. The mapped trail ends at its shore. The rough road to Box Springs keeps the crowds away, and the trail can be hard to follow.'],
-  'grouse-lake':['An easy warm-up hike on the Bell Meadow side, with aspens around the lake and a good place to cool off in summer. A light-use trail climbs from here to Rosasco Lake.'],
+  'grouse-lake':['An easy warm-up hike on the Bell Meadow side, with aspens around the lake and a good place to cool off in summer.'],
   'granite-lake':['Off trail but only about half a mile from Y Meadow Lake, and worth the detour. The rock drops steeply into cold, clear water, and people come to swim and climb. There are campsites on all sides, so expect some company.'],
   'waterhouse-lake':['A short hike with a steep, rocky drop into a granite canyon at the end. It is a good swimming lake and gets day hikers. The path is easy to lose, and you can’t see the lake from the top of the valley.'],
   'powell-lake':['A small granite basin on a faint side path past Burst Rock, where wagon parties crossed in the 1850s. People swim here and jump from the rocks. Crowded on July weekends.'],
