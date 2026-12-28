@@ -118,8 +118,7 @@ function lakePage(l){const bits=[];
   <h3>Lake Details</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
-  <dl class="facts">${fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('USGS map',esc(l.quad))}</dl>
-  <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
+  <dl class="facts">${fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('USGS map',esc(l.quad))}${fact('Nearby lakes',`<span class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</span>`)}</dl>`;
   topo(l);journal(true)}
 
 /* ---------- contour map on each lake page ---------- */

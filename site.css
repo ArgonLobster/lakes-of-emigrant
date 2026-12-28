@@ -52,7 +52,7 @@ li .got span{color:inherit!important}.when,a:is(:hover,:focus-visible) .dated sp
 #latest a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;min-height:44px;padding-block:6px;border-bottom:1px solid var(--line);text-decoration:none}#latest a:hover strong{text-decoration:underline}#latest span{font-size:15px}
 /* Section headings: a thin blue line underneath. */
 #panel h2,#panel h3{border-bottom:1.5px solid #7bbceb;font-size:22px;font-weight:600;line-height:1.25;padding:0 0 8px}
-#panel h2,#panel h3{margin:18px 0 0}#latest h2,#latest+div h3{margin-bottom:6px}#panel .chips{margin-top:8px}
+#panel h2,#panel h3{margin:18px 0 0}#latest h2,#latest+div h3{margin-bottom:6px}
 
 [hidden]{display:none!important}
 .name{display:inline-flex;align-items:center;gap:10px}.icon{flex:none;width:26px;height:26px}.icon path{fill:var(--water)}
@@ -90,3 +90,4 @@ body:not(.about) #about,.about :is(#stage,#below){display:none}#about h1{max-wid
 .arrow{position:absolute;top:calc(var(--tall)/2 - 22px);width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);border-color:var(--line);opacity:.92}.arrow[hidden]{display:none}.arrow.previous{left:8px}.arrow.next{right:8px}.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .photoset{display:grid;gap:14px}
 #modified{border-top:1px solid var(--line);padding:18px max(3vw,16px);font-size:15px;color:var(--soft);text-align:center}
+.facts .chips a{min-height:28px}
