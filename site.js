@@ -112,12 +112,12 @@ function lakePage(l){const bits=[];
   $('stage').className='lake';const tr=l.trail<.06?'On a mapped trail':l.trail<.1?'Under 0.1 mi':l.trail.toFixed(1)+' mi';
   panel.innerHTML=`<div class="row"><a class="btn" href="#home">Whole map</a><a class="btn" href="#${step(l,-1).id}" aria-label="Previous lake, ${esc(step(l,-1).name)}">Previous</a><a class="btn" href="#${step(l,1).id}" aria-label="Next lake, ${esc(step(l,1).name)}">Next</a></div><div class="title"><div><h1>${esc(l.name)}</h1><p>${esc(REGIONS[l.region])}</p></div>
   <dl class="size">${fact('Elevation',num(l.elev)+' ft')}${fact('Size',ac(l.acres)+(l.acres===1?' acre':' acres'))}${fact(l.parts>1?'Longest lake':'Length',l.long>=5280?(l.long/5280).toFixed(1)+' mi':num(l.long)+' ft')}</dl></div>
-  <section id="journal" aria-label="Your notes and photos"></section>
+  <section id="journal" aria-label="Photos"></section>
   <h3>Lake Details</h3>
   ${HAZARDS[l.id]?`<p class="warn">${esc(HAZARDS[l.id])}</p>`:''}
   ${bits.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}
   <dl class="facts">${fact('Among named lakes',`${ord(rank(l,'acres'))}largest`)+fact('Shoreline',l.shore+' mi')+fact('Closest trailhead',`${l.th}, ${l.thmi} mi in a straight line`)}${fact('Closest mapped trail',tr)}${fact('Coordinates',`${l.lat}, ${l.lon}`)}${fact('USGS map',esc(l.quad))}</dl>
-  <section id="reports" aria-label="From trip reports"></section>
+  <section id="notes"><h3>Notes</h3><div id="mine"></div><div id="reports"></div></section>
   <section id="topo" hidden><h3>Around the Lake</h3><svg class="land" role="img"></svg><svg class="scale" aria-hidden="true"></svg><p class="cap">Contour lines are every 200 feet. Dashed lines are trails.</p></section>
   <div><h3>Nearby</h3><p class="chips">${span(l).map(o=>`<a href="#${o.id}">${esc(o.name)}</a>`).join('')}</p></div>`;
   topo(l);journal(true)}
@@ -167,27 +167,28 @@ function drawTopo(l,svg,ruler,P){const T=terrain(),[bx,by0,bw,bh]=l.box,side=Mat
 
 /* ---------- notes and photos ---------- */
 let form=null,rform=null,busy=false,queue=Promise.resolve();
-const say=t=>{const m=$('msg');if(m)m.textContent=t};
+const say=(t,at='msg')=>{const m=$(at);if(m)m.textContent=t};
 const shown=x=>JSON.stringify([x?.visited||'',x?.text||'',x?.photos||[]]);
 let last='';
 function journal(force){const j=$('journal');if(!j||!cur)return;reports();const x=docs.get(cur.id),key=storage+!!assets+cur.id+shown(x);
   if(!force&&(form||key===last))return;last=key;if(force&&form?.id!==cur.id)form=null;
-  const own=!!(assets&&db),pics=pictures(x?.photos),k=[el('h2',{textContent:'Notes and Photos'})];
-  if(form)k.push(editor());
-  else{if(x?.visited)k.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)k.push(el('p',{className:'entry',textContent:x.text}));
-    if(!x?.text&&!x?.visited&&!pics.length)k.push(el('p',{textContent:storage==='wait'?'Loading notes…':storage==='off'?hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.':assets?'Nothing here yet. Add what you find at the lake.':'Nothing here yet.'}));}
-  if(pics.length)k.splice(1,0,el('div',{className:'photos'},...pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
-    if(form){const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;f.append(el('label',{},'Caption',i))}
-    else if(p.caption)f.append(el('figcaption',{textContent:p.caption}));
-    if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
-  if(assets&&db&&!form){const e=el('button',{type:'button',id:'edit',textContent:x?.text||x?.visited?'Edit notes':'Write notes',className:'main'});e.onclick=()=>{form={id:cur.id,visited:x?.visited||'',text:x?.text||'',caps:{}};journal(true);$('text').focus()};
-    const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},e,el('label',{className:'btn'},'Add photos',f)))}
-  k.push(el('p',{id:'msg',role:'status'}));j.replaceChildren(...k)}
-function editor(){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000});
+  // Photos sit under the lake's name. The written notes go in the Notes section, above the trip reports.
+  const own=!!(assets&&db),pics=pictures(x?.photos),k=[],n=[];
+  if(pics.length)k.push(el('div',{className:'photos'},...pics.map(p=>{const f=el('figure',{className:p.hidden?'off':''},el('img',{src:src(p),alt:p.caption||'Photo of '+cur.name,loading:'lazy'}));
+    if(p.caption)f.append(el('figcaption',{textContent:p.caption}));if(own)f.append(controls(p,cur.id,'photos',lakeDone));return f})));
+  if(own){const f=el('input',{type:'file',id:'pics',accept:'image/*',multiple:true});f.onchange=()=>addPhotos([...f.files],cur.id,'photos',lakeDone);k.push(el('div',{className:'row'},el('label',{className:'btn'},'Add photos',f)),el('p',{id:'msg',role:'status'}))}
+  $('journal').replaceChildren(...k);
+  if(form)n.push(editor(pics));
+  else{if(x?.visited)n.push(el('p',{textContent:'Visited '+day(x.visited)}));if(x?.text)n.push(el('p',{className:'entry',textContent:x.text}));
+    if(storage==='wait')n.push(el('p',{textContent:'Loading notes…'}));else if(storage==='off')n.push(el('p',{textContent:hosted?'Notes and photos could not be loaded. Try refreshing the page.':'Notes and photos can’t be loaded in this view. Open the site on claude.ai while signed in.'}));
+    else if(!x?.text&&!x?.visited&&!reportText(cur.id))n.push(el('p',{textContent:'No notes yet.'}));
+    if(own){const e=el('button',{type:'button',id:'edit',textContent:x?.text||x?.visited?'Edit notes':'Write notes',className:'main'});e.onclick=()=>{form={id:cur.id,visited:x?.visited||'',text:x?.text||'',caps:{}};journal(true);$('text').focus()};n.push(el('div',{className:'row'},e))}}
+  n.push(el('p',{id:'notemsg',role:'status'}));$('mine').replaceChildren(...n)}
+function editor(pics){const d=el('input',{id:'visited',type:'date',value:form.visited}),t=el('textarea',{id:'text',value:form.text,maxLength:20000});
   d.oninput=()=>form.visited=d.value;t.oninput=()=>form.text=t.value;
-  const ok=el('button',{className:'main',textContent:'Save notes'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),el('div',{className:'row'},ok,no));
+  const ok=el('button',{className:'main',textContent:'Save notes'}),no=el('button',{type:'button',textContent:'Cancel'}),f=el('form',{},el('label',{},'Date visited',d),el('label',{},'Notes',t),...pics.map((p,n)=>{const i=el('input',{id:'cap-'+p.id,type:'text',value:form.caps[p.id]??p.caption??'',maxLength:200});i.oninput=()=>form.caps[p.id]=i.value;return el('label',{},pics.length>1?`Caption for photo ${n+1}`:'Photo caption',i)}),el('div',{className:'row'},ok,no));
   no.onclick=()=>{form=null;journal(true)};
-  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;journal(true);say('Saved.')}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.')}};
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;say('Saving…','notemsg');const w=form;try{await save(w.id,x=>({visited:w.visited,text:w.text.trim(),photos:(x.photos||[]).map(p=>p.id in w.caps?{...p,caption:w.caps[p.id].trim()}:p)}));if(form===w)form=null;journal(true);say('Saved.','notemsg')}catch(err){ok.disabled=false;say('Not saved: '+(err?.message||'no connection')+'. Your text is still here, so try again.','notemsg')}};
   return f}
 // Trip report notes start as the text in notes.js. An edit is saved with the lake as `reports` and shown instead.
 const original=id=>(NOTES[id]||[]).join('\n\n'), reportText=id=>docs.get(id)?.reports??original(id);
@@ -196,17 +197,17 @@ function reports(force){const b=$('reports');if(!b||!cur)return;const id=cur.id,
   if(rform&&rform.id!==id)rform=null;
   if(!force&&b.firstChild&&(rform?b.querySelector('form'):key===lastReports))return;lastReports=key;
   if(!NOTES[id]&&!text&&!rform){b.replaceChildren();return}
-  const h=el('h3',{textContent:'From Trip Reports'}),msg=el('p',{role:'status'});
+  const msg=el('p',{role:'status'});
   if(!rform||!can){const k=text.split(/\n\s*\n/).filter(t=>t.trim()).map(t=>el('p',{className:'entry',textContent:t.trim()}));
     if(!k.length&&!can){b.replaceChildren();return}
     if(can){const e=el('button',{type:'button',id:'editreports',textContent:'Edit trip reports'});e.onclick=()=>{rform={id,text};reports(true);$('reporttext').focus()};k.push(el('div',{className:'row'},e))}
-    b.replaceChildren(h,...k,msg);return}
+    b.replaceChildren(...k,msg);return}
   const w=rform,t=el('textarea',{id:'reporttext',value:w.text,maxLength:20000}),ok=el('button',{className:'main',textContent:'Save trip reports'}),no=el('button',{type:'button',textContent:'Cancel'}),row=el('div',{className:'row'},ok,no);
   t.oninput=()=>w.text=t.value;no.onclick=()=>{rform=null;reports(true)};
   const store=async v=>{for(const x of row.children)x.disabled=true;msg.textContent='Saving…';try{await save(id,()=>({reports:v}));if(rform===w)rform=null;if(cur?.id===id){reports(true);const m=$('reports').querySelector('[role=status]');if(m)m.textContent='Saved.'}}
     catch(e){for(const x of row.children)x.disabled=false;msg.textContent='Not saved: '+(e?.message||'no connection')+'. Your text is still here, so try again.'}};
   if(docs.get(id)?.reports!=null&&NOTES[id]){const u=el('button',{type:'button',textContent:'Restore original'});u.onclick=()=>{if(u.dataset.sure!=='1'){u.dataset.sure='1';u.textContent='Discard your edits?';return}store(null)};row.append(u)}
-  const f=el('form',{},el('label',{},'Trip report notes',t),row);f.onsubmit=e=>{e.preventDefault();store(w.text.trim())};b.replaceChildren(h,f,msg)}
+  const f=el('form',{},el('label',{},'Trip report notes',t),row);f.onsubmit=e=>{e.preventDefault();store(w.text.trim())};b.replaceChildren(f,msg)}
 // One write at a time. Always starts from what is stored now, so a photo added elsewhere is kept.
 function save(id,change){const job=queue.then(async()=>{const ref=db.doc('lakes/'+id),n=await ref.get(),x=n.exists?n.data():{};if(!n.exists&&n.metadata?.fromCache)throw Error('the site is offline');
   const p=change(x);if(n.exists)await ref.update(p);else await ref.set({visited:'',text:'',photos:[],...p});docs.set(id,{...x,...p});dotsDraw()});queue=job.catch(()=>{});return job}
