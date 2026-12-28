@@ -33,6 +33,10 @@ const sketch=$('sketch'),spots=new Map(),SK=[80,80,1140,1280];sketch.setAttribut
 s('path',{d:GEO.outline},s('clipPath',{id:'inside'},sketch));s('path',{class:'creek',d:GEO.creeks,'clip-path':'url(#inside)'},sketch);s('path',{class:'line',d:GEO.outline},sketch);
 for(const[n,x,y,a]of GEO.creekNames)s('text',{x,y,'text-anchor':'middle',transform:`rotate(${a} ${x} ${y})`},sketch).textContent=n;
 for(const l of LAKES){const a=s('a',{href:'#'+l.id,tabindex:-1,'aria-label':title(l)},sketch);s('circle',{cx:l.x,cy:l.y},a);spots.set(l.id,a)}
+// Marks the lake whose page is open, named or not.
+const here=s('g',{class:'here'},sketch);
+function mark(l){here.replaceChildren();if(!l)return;const f=(l.x-SK[0])/SK[2],end=f>.6,mid=f>=.4&&!end;s('circle',{class:'ring',cx:l.x,cy:l.y},here);s('circle',{class:todo(l.id)?'todo':'',cx:l.x,cy:l.y},here);
+  s('text',{x:l.x,y:l.y,'text-anchor':mid?'middle':end?'end':'start'},here).textContent=l.name}
 const unit=()=>1/Math.min((sketch.clientWidth||1)/SK[2],(sketch.clientHeight||1)/SK[3]);
 const spot=e=>{const m=sketch.getScreenCTM();if(!m)return null;const x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;let i=null,d=22*unit();for(const l of LAKES){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;i=l.id}}return i};
 let lit=null;const light=i=>{if(i===lit)return;spots.get(lit)?.classList.remove('hot');lit=i;const a=spots.get(i);if(a)a.classList.add('hot')};
@@ -40,7 +44,7 @@ sketch.addEventListener('click',e=>{e.preventDefault();const i=spot(e);if(i)loca
 sketch.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const i=spot(e),t=$('tip');light(i);sketch.style.cursor=i?'pointer':'';t.hidden=!i;if(i){t.textContent=title(by.get(i));const r=box.getBoundingClientRect(),x=e.clientX-r.left;t.style.left=Math.max(4,Math.min(x+14,W-t.offsetWidth-4))+'px';t.style.top=e.clientY-r.top+16+'px'}});
 sketch.addEventListener('pointerleave',()=>{light(null);$('tip').hidden=true});
 const mode=on=>{box.classList.toggle('detail',on);for(const b of $('mode').children)b.setAttribute('aria-pressed',!!b.dataset.v===on);if(sketch.clientWidth)sketch.style.setProperty('--u',unit()+'px')};
-for(const b of $('mode').children)b.onclick=()=>{const on=!!b.dataset.v;mode(on);$('tip').hidden=true;fly(whole());try{localStorage.setItem('usgs',on?'1':'')}catch{}};
+for(const b of $('mode').children)b.onclick=()=>{const on=!!b.dataset.v;mode(on);$('tip').hidden=true;fly(cur?around(cur):whole());try{localStorage.setItem('usgs',on?'1':'')}catch{}};
 try{mode(!!localStorage.getItem('usgs'))}catch{}
 const minK=()=>Math.max(W/GEO.w,H/GEO.h), maxK=14;
 function clamp(q){q.k=Math.min(maxK,Math.max(minK(),q.k));const a=W/2/q.k,b=H/2/q.k;q.x=Math.min(GEO.w-a,Math.max(a,q.x));q.y=Math.min(GEO.h-b,Math.max(b,q.y));return q}
@@ -186,7 +190,7 @@ function damGallery(){const b=$('dampics'),own=!!(assets&&db),all=Object.keys(DA
   if(own){const s=el('select',{id:'damlake'},...Object.keys(DAMS).map(i=>by.get(i)).sort((a,b)=>a.name.localeCompare(b.name)).map(l=>el('option',{value:l.id,textContent:l.name})));if(was)s.value=was;
     k.push(el('div',{className:'row',id:'damadd'},el('label',{},'Dam at',s),addButton('damspic','Add dam photo',()=>s.value,(i,m)=>{const e=$('damsmsg');if(e)e.textContent=m})))}
   b.replaceChildren(...k,el('p',{id:'damsmsg',role:'status',textContent:m}))}
-function dotsDraw(){for(const m of[link,spots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}draw();latest();grid();plist();damPhotos();damGallery()}
+function dotsDraw(){for(const m of[link,spots])for(const[i,a]of m)a.classList.toggle('todo',todo(i));dots.replaceChildren();for(const[i,x]of docs){const l=by.get(i);if(l&&full(x)&&!has(i)&&(ponds||named.has(i)))s('circle',{class:'has note',cx:l.x,cy:l.y},dots)}mark(cur);draw();latest();grid();plist();damPhotos();damGallery()}
 (async()=>{const use=async n=>{try{return await self.claude?.use?.(n)??null}catch{return null}};
   // Outside Claude (such as on GitHub Pages) the site is read-only and shows what field-notes.json holds.
   if(!self.claude?.use){hosted=true;try{const r=await fetch('field-notes.json');if(!r.ok)throw 0;docs=new Map(Object.entries(await r.json()));storage='on'}catch{storage='off'}dotsDraw();return journal(true)}
@@ -216,7 +220,7 @@ const chips=t=>Object.keys(DAMS).filter(i=>DAMS[i]===t).map(i=>`<a href="#${i}">
 $('dflow').innerHTML=chips('flow');$('dlevel').innerHTML=chips('level');$('one').textContent=list(ONE_NIGHT);$('stock').textContent=list(NO_STOCK);
 
 /* ---------- routes ---------- */
-function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;link.get(h)?.classList.add('on');
+function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
   $('below').hidden=!!l;$('tip').hidden=true;document.title=(l?l.name+' · ':'')+'Lakes of Emigrant Wilderness';
   if(l){lakePage(l);fly(around(l));if(first!==true)scrollTo(0,0)}
   else{form=rform=null;if(first===true||was||!panel.firstChild){home();fly(whole())}const t=['lakes','unnamed','dams','plan','about'].includes(h)&&$(h);t?t.scrollIntoView():first!==true&&scrollTo(0,0)}}
