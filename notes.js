@@ -11,7 +11,8 @@ const ONE_NIGHT = ['camp-lake','bear-lake','grouse-lake','powell-lake','waterhou
 const NOTES = {
   'bear-lake':['A popular, easy trip from Crabtree, about a mile past Camp Lake, which is why the one-night limit applies. It is a favorite summer swim with some shade. Hikers mention cows and bugs.'],
   'camp-lake':['The first lake in from Crabtree: small, green and ringed by forest. It is pretty but busy, and one hiker called it too overused for good camping. Another had grouse wander through camp two days running.'],
-  'chain-lakes':['One larger lake and a few smaller, swampier ones slowly turning to meadow. The rough road to Box Springs takes longer than the short hike and keeps the crowds away. The trail can be hard to follow.'],
+  'upper-chain-lake':['The first of the two main Chain Lakes; its water drains west toward the lower lake. Smaller, swampier ponds nearby are slowly turning to meadow. The rough road to Box Springs takes longer than the short hike and keeps the crowds away. The trail can be hard to follow.'],
+  'lower-chain-lake':['About the same size as the upper lake and about 500 feet northwest of it. The mapped trail ends at its shore. The rough road to Box Springs keeps the crowds away, and the trail can be hard to follow.'],
   'grouse-lake':['An easy warm-up hike on the Bell Meadow side, with aspens around the lake and a good place to cool off in summer. A light-use trail climbs from here to Rosasco Lake.'],
   'granite-lake':['Off trail but only about half a mile from Y Meadow Lake, and worth the detour. The rock drops steeply into cold, clear water, and people come to swim and climb. There are campsites on all sides, so expect some company.'],
   'waterhouse-lake':['A short hike with a steep, rocky drop into a granite canyon at the end. It is a good swimming lake and gets day hikers. The path is easy to lose, and you can’t see the lake from the top of the valley.'],
@@ -23,7 +24,7 @@ const NOTES = {
   'jewelry-lake':['A small lake ringed by trees and granite, between Gem and Deer Lakes. It takes the overflow when Gem Lake fills up.'],
   'deer-lake':['Larger than Gem and Jewelry, and prettier according to several hikers. With no high peaks close by, it is good for stars. It gets heavy camping, so watch for posted closures.'],
   'upper-wire-lake':['The trail reaches this one, the northernmost of the three Wire Lakes. They are secluded, with good campsites and views, and make a handy base for day hikes.'],
-  'middle-wire-lake':['A long, narrow lake, and the smallest of the three Wire Lakes. It is off trail, a short way southwest of Upper Wire Lake. Hikers describe the group as secluded, with good campsites and views.'],
+  'middle-wire-lake':['A long, narrow lake, and the smallest of the three Wire Lakes. It is off trail, a short way southwest of the upper lake. Hikers describe the group as secluded, with good campsites and views.'],
   'lower-wire-lake':['The largest and southernmost of the three Wire Lakes, and off trail. Hikers describe the group as secluded, with good campsites and views.'],
   'leopold-lake':['High on a ridge with islands, a warm, shallow inlet for swimming and a viewpoint over Gem Lake. One group planned to pass through and stayed the night instead. Getting here from Toejam Lake means finding a way through granite ledges.'],
   'toejam-lake':['A beautiful swimming lake with an odd name. The better campsites are in the southeast corner, but there aren’t many: one July visitor counted about twenty people. It is the usual start for the off-trail hike to Leopold Lake.'],

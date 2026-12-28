@@ -92,12 +92,14 @@ const panel=$('panel');
 const fact=(k,x)=>`<div><dt>${k}</dt><dd>${x}</dd></div>`;
 const rank=(l,f)=>LAKES.filter(o=>o[f]>l[f]).length+1, ord=n=>n===1?'':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')+' ';
 const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,3);
-const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], AZ=[...LAKES].sort((a,b)=>a.name.localeCompare(b.name));
+const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], group=l=>l.name.split(' – ')[0], AZ=[...LAKES].sort((a,b)=>group(a).localeCompare(group(b)));
+// Lakes split into upper and lower stay together, placed by the biggest of them.
+const most=l=>Math.max(...LAKES.filter(o=>group(o)===group(l)).map(o=>o.acres)), BIG=[...AZ].sort((a,b)=>most(b)-most(a)||group(a).localeCompare(group(b)));
 const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
 // A lake's own shoreline as a small picture beside its name.
 const icon=l=>{const[x,y,w,h]=l.box,m=Math.max(w,h)*1.08;return`<svg class="icon" viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" aria-hidden="true"><path d="${l.d}"/></svg>`};
 function home(){const hi=best('elev',-1),lo=best('elev',1);
-  $('stage').className='';panel.innerHTML=`<h1>The <b>${LAKES.length}</b> Named Lakes of Emigrant Wilderness</h1><p>Inspired by Mike Mullen’s <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, this is a project to photograph all the named lakes in Emigrant Wilderness.</p>
+  $('stage').className='';panel.innerHTML=`<h1>The <b>${LAKES.length}</b> Lakes of Emigrant Wilderness</h1><p>Inspired by Mike Mullen’s <a href="https://www.lakesofyosemite.com/">Lakes of Yosemite</a>, this is a project to photograph all the named lakes in Emigrant Wilderness.</p>
   <dl class="stats"><div class="jump got"><dt><a href="#lakes" data-s="done">Photographed</a></dt><dd id="done">–</dd></div><div class="jump left"><dt><a href="#lakes" data-s="todo">Unphotographed</a></dt><dd id="todo">–</dd></div>${fact('Highest Lake: '+go(hi),num(hi.elev)+' ft')}${fact('Lowest Lake: '+go(lo),num(lo.elev)+' ft')}${fact('Off-Trail Lakes',LAKES.filter(l=>l.trail>=.1).length)}<div class="jump" id="hiked" hidden><dt><a href="#trips">Miles Hiked</a></dt><dd></dd></div></dl>
   <div id="latest" hidden></div><div><h3>Lakes by Area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" class="name" data-r="${k}">${n}</a><span class="tally"><a href="#lakes" class="yes" data-r="${k}" data-s="done" title="Photographed in ${n}">–<i> photographed in ${n}</i></a><a href="#lakes" class="no" data-r="${k}" data-s="todo" title="Unphotographed in ${n}">–<i> unphotographed in ${n}</i></a><span>${LAKES.filter(l=>l.region===k).length} total</span></span></li>`).join('')}</ul></div>`;
   // An area name sets only the area and leaves the photo filter alone. A count sets both.
@@ -251,7 +253,7 @@ $('reg').innerHTML='<option value="">All areas</option>'+Object.entries(REGIONS)
 // The visit date of a photographed lake, or "Photographed" when no date is saved.
 const got=id=>`<span class="got">${day(docs.get(id).visited).replace(/^(\w{3})\w+/,'$1')||'Photographed'}</span>`;
 function grid(){const q=$('q').value.trim().toLowerCase(),r=$('reg').value,st=$('state').value;
-  const a=LAKES.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id))).sort((a,b)=>b.acres-a.acres);
+  const a=BIG.filter(l=>(!q||l.name.toLowerCase().includes(q))&&(!r||l.region===r)&&(!st||(st==='done')===has(l.id)));
   $('count').textContent=a.length?`${a.length} lake${a.length>1?'s':''}`:'No lakes match. Try part of the name, or all areas.';
   $('grid').innerHTML=a.map(l=>{const[x,y,w,h]=l.box,S=112;return`<li><a href="#${l.id}"${todo(l.id)?' class="todo"':''}><svg viewBox="${x} ${y+h/2-S/2} ${S} ${S}" preserveAspectRatio="xMinYMid" aria-hidden="true"><path d="${l.d}"/></svg><div><strong>${esc(l.name)}</strong><span>${ac(l.acres)} acres, ${num(l.elev)} ft</span>${has(l.id)?got(l.id):''}</div></a></li>`}).join('')}
 for(const i of['q','reg','state'])$(i).addEventListener('input',grid);
@@ -294,7 +296,7 @@ function tripForm(){const w=trip,f=(id,type,k,label,o={})=>{const i=el('input',{
 /* ---------- routes ---------- */
 const PAGES=['trips','credits','about'];
 // Links from before these lakes were split.
-const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake'};
+const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake','chain-lakes':'upper-chain-lake'};
 function route(first){const h0=location.hash.slice(1),h=MOVED[h0]||h0,l=by.get(h)||null,was=cur,page=PAGES.includes(h)?h:'';
   // Trips, Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
   document.body.classList.toggle('solo',!!page);for(const i of PAGES)$(i).hidden=i!==page;if(page==='trips'){trip=null;tripPage(true)}for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
