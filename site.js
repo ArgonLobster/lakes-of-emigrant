@@ -331,7 +331,7 @@ function tripForm(){const w=trip,f=(id,type,k,label,o={})=>{const i=el('input',{
 /* ---------- routes ---------- */
 const PAGES=['trips','credits','about'];
 // Links from before these lakes were split.
-const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake','chain-lakes':'upper-chain-lake'};
+const MOVED={'wire-lakes':'upper-wire-lake','buck-lakes':'upper-buck-lake','chain-lakes':'upper-chain-lake','lewis-lakes':'upper-lewis-lake'};
 function route(first){const h0=location.hash.slice(1),h=MOVED[h0]||h0,l=by.get(h)||null,was=cur,page=PAGES.includes(h)?h:'';
   // Trips, Notes (#credits) and About Me are their own pages: they take the place of the map and the lists.
   document.body.classList.toggle('solo',!!page);for(const i of PAGES)$(i).hidden=i!==page;if(page==='trips'){trip=null;tripPage(true)}for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',!!page&&a.hash==='#'+page);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
