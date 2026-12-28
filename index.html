@@ -10,18 +10,13 @@
   <section id="panel" aria-live="polite"></section>
   <div id="mapbox"><svg id="sketch" role="group" aria-label="Outline of Emigrant Wilderness with a dot for each named lake"></svg><svg id="map" role="group" aria-label="Map of the lakes of Emigrant Wilderness"></svg>
     <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall">Whole map</button></div>
-    <div id="mode" role="group" aria-label="Map style"><button type="button" data-v="" aria-pressed="true">Outline</button><button type="button" data-v="1" aria-pressed="false">USGS</button><button type="button" data-v="sat" aria-pressed="false">Satellite</button></div><label class="switch" id="mapswitch"><input type="checkbox" role="switch" id="ponds1">Unnamed lakes</label><div id="tip" hidden></div></div>
+    <div id="mode" role="group" aria-label="Map style"><button type="button" data-v="" aria-pressed="true">Outline</button><button type="button" data-v="1" aria-pressed="false">USGS</button><button type="button" data-v="sat" aria-pressed="false">Satellite</button></div><div id="tip" hidden></div></div>
 </div>
 <div id="below">
 <section id="lakes" class="band"><h2>Every Named Lake, at One Scale</h2>
   <p class="lede">Each shoreline is drawn to the same scale, so Emigrant Lake really is that much bigger than Piute Lake.</p>
   <div class="tools"><label>Find a lake<input id="q" type="search" autocomplete="off"></label><label>Area<select id="reg"></select></label><label>Photos<select id="state"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">To photograph</option></select></label><label>Sort by<select id="sort"><option value="acres">Largest first</option><option value="elev">Highest first</option><option value="name">Name</option></select></label></div>
   <p id="count" role="status"></p><ul id="grid"></ul></section>
-<section id="unnamed" class="band"><h2>The Unnamed Lakes</h2>
-  <p class="lede">Hundreds of smaller lakes in the wilderness have no name on the map. Each one over half an acre has its own page, listed by the closest named lake. They are counted separately from the named lakes.</p>
-  <label class="switch"><input type="checkbox" role="switch" id="ponds2">Show unnamed lakes here and on the USGS map</label>
-  <div id="pondbox" hidden><div class="tools"><label>Near which lake?<input id="pq" type="search" autocomplete="off"></label><label>Photos<select id="pstate"><option value="">All lakes</option><option value="done">Photographed</option><option value="todo">To photograph</option></select></label><label>Sort by<select id="psort"><option value="acres">Largest first</option><option value="elev">Highest first</option><option value="near">Closest named lake</option></select></label></div>
-  <p id="pcount" role="status"></p><ul id="plist"></ul><button type="button" id="pmore">Show all</button></div></section>
 </div>
 <section id="about" class="band"><h1>About This Project</h1><div class="cols"><div>
   <p>Created by Aaron Brown, this project sets out to document all the named lakes of California’s Emigrant Wilderness, just north of Yosemite: visiting each one, photographing it and keeping notes along the way.</p>

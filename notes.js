@@ -33,7 +33,7 @@ const NOTES = {
   'hyatt-lake':['Remote and often empty. Tent sites take a while to find.','Approach by Bourland Creek and keep climbing across it. Don’t follow the creek to the west end.'],
   'rosasco-lake':['Eager trout and mixed campsites, up a light-use trail from Grouse Lake. The Cherry Creek crossing can be dangerous early in the season.'],
   'iceland-lake':['Off trail beneath Granite Dome. Several people report having it to themselves, even on holiday weekends. No fish.','Good campsites on the west and south sides, mostly on granite, so bring a way to anchor a tent on rock.'],
-  'ridge-lake':['The safe way to reach Iceland Lake: a short, flat walk west and northwest from here. No fish.','A small unnamed lake between the two has good campsites and warm, shallow water.'],
+  'ridge-lake':['The safe way to reach Iceland Lake: a short, flat walk west and northwest from here. No fish.','A small lake between the two has good campsites and warm, shallow water.'],
   'sardella-lake':['Reached by wide granite ledges. A 30 to 50 foot granite cliff stands between here and Ridge Lake; people climb it soon after leaving Sardella.'],
   'kennedy-lake':['A known spot for hunters in the fall. Deer season starts after Labor Day.']
 };
