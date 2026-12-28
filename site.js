@@ -221,7 +221,7 @@ function setPonds(on,keep){ponds=on;$('ponds1').checked=$('ponds2').checked=on;m
 for(const i of['ponds1','ponds2'])$(i).onchange=e=>setPonds(e.target.checked,true);
 for(const i of['q','reg','state','sort'])$(i).addEventListener('input',grid);
 const chips=t=>Object.keys(DAMS).filter(i=>DAMS[i]===t).map(i=>`<a href="#${i}">${esc(by.get(i).name)}</a>`).join('');
-$('dflow').innerHTML=chips('flow');$('dlevel').innerHTML=chips('level');$('one').textContent=list(ONE_NIGHT);$('stock').textContent=list(NO_STOCK);
+$('dflow').innerHTML=chips('flow');$('dlevel').innerHTML=chips('level');$('one').textContent=list(ONE_NIGHT);
 
 /* ---------- routes ---------- */
 function route(first){const h=location.hash.slice(1),l=by.get(h)||null,was=cur;if(l&&!ponds&&!named.has(h))setPonds(true);link.get(cur?.id)?.classList.remove('on');cur=l;mark(l);link.get(h)?.classList.add('on');
