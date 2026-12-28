@@ -79,13 +79,15 @@ const rank=(l,f)=>LAKES.filter(o=>o[f]>l[f]).length+1, ord=n=>n===1?'':n+(n%100>
 const span=l=>[...LAKES].sort((a,b)=>Math.hypot(a.x-l.x,a.y-l.y)-Math.hypot(b.x-l.x,b.y-l.y)).filter(o=>o.id!==l.id).slice(0,4);
 const has=id=>!!docs.get(id)?.photos?.length, todo=id=>storage==='on'&&!has(id), best=(f,s)=>[...LAKES].sort((a,b)=>s*(a[f]-b[f]))[0], AZ=[...LAKES].sort((a,b)=>a.name.localeCompare(b.name));
 const go=(l,t)=>`<a href="#${l.id}">${esc(t||l.name)}</a>`;
+// A lake's own shoreline as a small picture beside its name.
+const icon=l=>{const[x,y,w,h]=l.box,m=Math.max(w,h)*1.08;return`<svg class="icon" viewBox="${x+w/2-m/2} ${y+h/2-m/2} ${m} ${m}" aria-hidden="true"><path d="${l.d}"/></svg>`};
 function home(){const hi=best('elev',-1),lo=best('elev',1);
   $('stage').className='';panel.innerHTML=`<h1>The <b>${LAKES.length}</b> named lakes of Emigrant Wilderness</h1><p>A project to visit and photograph every named lake in the wilderness just north of Yosemite. Pick a dot on the map to open its lake.</p>
   <dl class="stats"><div class="jump got"><dt><a href="#lakes" data-s="done">photographed</a></dt><dd id="done">–</dd></div><div class="jump left"><dt><a href="#lakes" data-s="todo">to photograph</a></dt><dd id="todo">–</dd></div>${fact('highest lake: '+go(hi),num(hi.elev)+' ft')}${fact('lowest lake: '+go(lo),num(lo.elev)+' ft')}${fact('off-trail lakes',LAKES.filter(l=>l.trail>=.1).length)}</dl>
-  <div id="latest" hidden></div><div><h3>Lakes by area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}">${n}<span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
+  <div id="latest" hidden></div><div><h3>Lakes by area</h3><ul id="areas">${Object.entries(REGIONS).map(([k,n])=>`<li><a href="#lakes" data-r="${k}"><span class="name">${n}${icon(LAKES.filter(l=>l.region===k).reduce((a,b)=>b.acres>a.acres?b:a))}</span><span>${LAKES.filter(l=>l.region===k).length}</span></a></li>`).join('')}</ul></div>`;
   for(const a of panel.querySelectorAll('[data-r],[data-s]'))a.onclick=e=>{e.preventDefault();$('reg').value=a.dataset.r||'';$('q').value='';$('state').value=a.dataset.s||'';grid();$('lakes').scrollIntoView()};latest()}
 function latest(){const b=$('latest');if(!b)return;if(storage==='on'){const n=LAKES.filter(l=>has(l.id)).length;$('done').textContent=n;$('todo').textContent=LAKES.length-n}const d=[...docs].filter(([i,x])=>by.has(i)&&full(x)).sort((a,b)=>String(b[1].visited||'').localeCompare(String(a[1].visited||''))).slice(0,6);
-  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i},el('strong',{textContent:title(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
+  b.hidden=!d.length;b.replaceChildren(el('h2',{textContent:'Lakes with field notes'}),...d.map(([i,x])=>el('a',{href:'#'+i},el('strong',{className:'name',innerHTML:esc(title(by.get(i)))+icon(by.get(i))}),' ',el('span',{textContent:day(x.visited)}))))}
 const full=x=>!!(x&&(x.text||x.visited||x.photos?.length));
 const day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}):''};
 const step=(l,d)=>AZ[(AZ.indexOf(l)+d+AZ.length)%AZ.length];

@@ -60,6 +60,7 @@ footer{background:var(--deep);color:var(--soft);font-size:15px;display:grid;gap:
 #panel h2,#panel h3{margin:14px calc(-1*var(--pad)) 0;padding-inline:var(--pad)}#latest h2,#latest+div h3{margin-bottom:6px}#panel .chips{margin-top:8px}
 .deep h3{border-radius:4px;background:var(--bg)}.deep .cols h3:not(:first-child){margin-top:14px}
 [hidden]{display:none!important}
+.name{display:inline-flex;align-items:center;gap:10px}.icon{flex:none;width:26px;height:26px}.icon path{fill:var(--water)}
 /* home page: outline map */
 #sketch{display:block;width:100%;height:100%;user-select:none;--u:1px}#stage.lake #sketch,#mapbox.detail #sketch,#stage:not(.lake) #mapbox:not(.detail)>:is(#map,#zoom,#mapswitch),#stage.lake #mode{display:none}
 #sketch path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}#sketch .line{stroke:var(--ink);stroke-width:3.5}
