@@ -5,5 +5,6 @@
   "pingree-lake": {"visited": "2020-07-20", "text": "", "photos": [{"id": "bdcef41d0bcc4ddbd7bd3ca3f3c5f29a", "caption": ""}]},
   "powell-lake": {"visited": "2025-09-05", "text": "", "photos": [{"id": "55de01e165efec7eca6343405fcc1144", "caption": ""}]},
   "rosasco-lake": {"visited": "2020-07-20", "text": "", "photos": [{"id": "25390dfe0b25b49e479652ee287673fd", "caption": ""}]},
-  "toejam-lake": {"visited": "2024-07-28", "text": "", "photos": [{"id": "5180ee5e610a734f02f576543914d9db", "caption": ""}]}
+  "toejam-lake": {"visited": "2024-07-28", "text": "", "photos": [{"id": "5180ee5e610a734f02f576543914d9db", "caption": ""}]},
+  "trips": {"trips": [{"id": "visit-2025-09-05", "start": "2025-09-05", "end": "2025-09-06", "name": "Day Hike With Eric", "legs": [{"id": "lmy7hwt6r0", "leg": "1", "day": "2025-09-05", "dest": "Chewing Gum Lake", "poi": "", "miles": 4, "up": 2100, "down": 2100, "photos": []}]}]}
 }
